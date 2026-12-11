@@ -28,4 +28,9 @@ class Semester extends Model
     {
         return $this->hasMany(Enrollment::class);
     }
+
+    public function classOfferings(): HasMany
+    {
+        return $this->hasMany(ClassOffering::class);
+    }
 }
