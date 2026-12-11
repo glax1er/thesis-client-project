@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class StatusRule extends Model
+{
+    protected $fillable = ['grading_scheme_id', 'color', 'label', 'min_score'];
+
+    protected function casts(): array { return ['min_score' => 'decimal:2']; }
+
+    public function interventionTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(InterventionType::class, 'status_rule_actions');
+    }
+}

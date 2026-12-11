@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClassOffering extends Model
 {
-    protected $fillable = ['semester_id', 'section_id', 'subject_id', 'teacher_id', 'room'];
+    protected $fillable = ['semester_id', 'section_id', 'subject_id', 'teacher_id', 'room', 'grading_scheme_id', 'weight_profile_id'];
 
     public function semester(): BelongsTo
     {
@@ -34,5 +36,54 @@ class ClassOffering extends Model
         return Enrollment::query()
             ->where('section_id', $this->section_id)
             ->where('semester_id', $this->semester_id);
+    }
+
+    public function statusRuleOverrides(): HasMany
+    {
+        return $this->hasMany(ClassStatusRule::class);
+    }
+
+    public function gradingScheme(): BelongsTo
+    {
+        return $this->belongsTo(GradingScheme::class);
+    }
+
+    public function weightProfile(): BelongsTo
+    {
+        return $this->belongsTo(WeightProfile::class);
+    }
+
+    public function effectiveScheme(): GradingScheme
+    {
+        return $this->gradingScheme
+            ?? GradingScheme::where('is_default', true)->firstOrFail();
+    }
+
+    public function effectiveWeightProfile(): WeightProfile
+    {
+        $profile = $this->weightProfile ?? $this->subject->weightProfile;
+
+        if (! $profile) {
+            throw new \RuntimeException("Class offering {$this->id} has no weight profile.");
+        }
+
+        return $profile;
+    }
+
+    public function effectiveStatusRules(): Collection
+    {
+        $overrides = $this->statusRuleOverrides;
+
+        return $overrides->isNotEmpty()
+            ? $overrides
+            : $this->effectiveScheme()->statusRules;
+    }
+
+    public function statusFor(float|int|string $grade): ?string
+    {
+        return $this->effectiveStatusRules()
+            ->where('min_score', '<=', $grade)
+            ->sortByDesc('min_score')
+            ->first()?->color;
     }
 }
