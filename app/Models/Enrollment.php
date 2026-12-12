@@ -26,4 +26,5 @@ class Enrollment extends Model
     }
 
     public function scores(): HasMany { return $this->hasMany(Score::class); }
+    public function periodGrades(): HasMany { return $this->hasMany(PeriodGrade::class); }
 }

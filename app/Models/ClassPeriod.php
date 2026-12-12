@@ -27,4 +27,5 @@ class ClassPeriod extends Model
     public function gradingPeriod(): BelongsTo { return $this->belongsTo(GradingPeriod::class); }
     public function approver(): BelongsTo { return $this->belongsTo(User::class, 'approved_by'); }
     public function assessmentItems(): HasMany { return $this->hasMany(AssessmentItem::class); }
+    public function periodGrades(): HasMany { return $this->hasMany(PeriodGrade::class); }
 }
