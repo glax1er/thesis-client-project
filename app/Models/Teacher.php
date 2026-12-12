@@ -26,4 +26,9 @@ class Teacher extends Model
     {
         return $this->hasMany(Section::class, 'adviser_id');
     }
+
+    public function classOfferings(): HasMany
+    {
+        return $this->hasMany(ClassOffering::class);
+    }
 }
