@@ -15,4 +15,5 @@ class GradingPeriod extends Model
     public function scheme(): BelongsTo { return $this->belongsTo(GradingScheme::class, 'grading_scheme_id'); }
     public function parent(): BelongsTo { return $this->belongsTo(GradingPeriod::class, 'parent_id'); }
     public function children(): HasMany { return $this->hasMany(GradingPeriod::class, 'parent_id'); }
+    public function classPeriods(): HasMany { return $this->hasMany(ClassPeriod::class); }
 }

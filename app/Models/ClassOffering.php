@@ -86,4 +86,6 @@ class ClassOffering extends Model
             ->sortByDesc('min_score')
             ->first()?->color;
     }
+
+    public function classPeriods(): HasMany { return $this->hasMany(ClassPeriod::class); }
 }
