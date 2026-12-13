@@ -9,6 +9,8 @@ import {
     GraduationCap,
     Layers,
     LayoutGrid,
+    ListChecks,
+    Presentation,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -25,6 +27,8 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as classOfferingsIndex } from '@/routes/admin/class-offerings';
+import { index as enrollmentsIndex } from '@/routes/admin/enrollments';
 import { index as guardiansIndex } from '@/routes/admin/guardians';
 import { index as schoolYearsIndex } from '@/routes/admin/school-years';
 import { index as sectionsIndex } from '@/routes/admin/sections';
@@ -96,6 +100,16 @@ export function AppSidebar() {
                       title: 'Subjects',
                       href: subjectsIndex(),
                       icon: Book,
+                  },
+                  {
+                      title: 'Class Offerings',
+                      href: classOfferingsIndex(),
+                      icon: Presentation,
+                  },
+                  {
+                      title: 'Enrollments',
+                      href: enrollmentsIndex(),
+                      icon: ListChecks,
                   },
               ]
             : mainNavItems;

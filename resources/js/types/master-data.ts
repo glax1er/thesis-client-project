@@ -39,3 +39,81 @@ export type SubjectSummary = {
     title: string;
     is_active: boolean;
 };
+
+export type SemesterOption = {
+    id: number;
+    name: string;
+    school_year_name: string;
+    is_current: boolean;
+};
+
+export type SectionOption = {
+    id: number;
+    code: string;
+    year_level: string | null;
+};
+
+export type SubjectOption = {
+    id: number;
+    code: string;
+    title: string;
+    is_active: boolean;
+};
+
+export type ClassOfferingSummary = {
+    id: number;
+    semester_id: number;
+    section_id: number;
+    subject_id: number;
+    teacher_id: number | null;
+    room: string | null;
+    semester: {
+        id: number;
+        name: string;
+        school_year_name: string;
+    };
+    section: {
+        id: number;
+        code: string;
+    };
+    subject: {
+        id: number;
+        code: string;
+        title: string;
+    };
+    teacher: {
+        id: number;
+        full_name: string;
+    } | null;
+};
+
+export type EnrollmentStudentOption = {
+    id: number;
+    student_no: string;
+    first_name: string;
+    last_name: string;
+    is_active: boolean;
+};
+
+export type EnrollmentSummary = {
+    id: number;
+    student_id: number;
+    section_id: number;
+    semester_id: number;
+    status: string;
+    student: {
+        id: number;
+        student_no: string;
+        first_name: string;
+        last_name: string;
+    };
+    section: {
+        id: number;
+        code: string;
+    };
+    semester: {
+        id: number;
+        name: string;
+        school_year_name: string;
+    };
+};

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\ClassOfferingController;
+use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\SchoolYearController;
 use App\Http\Controllers\Admin\SectionController;
@@ -90,6 +92,23 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
     Route::patch('subjects/{subject}/deactivate', [SubjectController::class, 'deactivate'])->name('subjects.deactivate');
     Route::patch('subjects/{subject}/reactivate', [SubjectController::class, 'reactivate'])->name('subjects.reactivate');
+
+    // Class offerings: a subject taught to a section in a semester.
+    // "create" before "{classOffering}" routes. No delete (history FKs
+    // restrict it); grading-scheme/weight-profile links arrive in Phase 2.
+    Route::get('class-offerings', [ClassOfferingController::class, 'index'])->name('class-offerings.index');
+    Route::get('class-offerings/create', [ClassOfferingController::class, 'create'])->name('class-offerings.create');
+    Route::post('class-offerings', [ClassOfferingController::class, 'store'])->name('class-offerings.store');
+    Route::get('class-offerings/{classOffering}/edit', [ClassOfferingController::class, 'edit'])->name('class-offerings.edit');
+    Route::patch('class-offerings/{classOffering}', [ClassOfferingController::class, 'update'])->name('class-offerings.update');
+
+    // Enrollments: a student in a section for a semester (status is
+    // always 'enrolled' for now). "create" before "{enrollment}" routes.
+    Route::get('enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('enrollments/create', [EnrollmentController::class, 'create'])->name('enrollments.create');
+    Route::post('enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+    Route::get('enrollments/{enrollment}/edit', [EnrollmentController::class, 'edit'])->name('enrollments.edit');
+    Route::patch('enrollments/{enrollment}', [EnrollmentController::class, 'update'])->name('enrollments.update');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

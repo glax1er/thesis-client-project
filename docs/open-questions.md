@@ -62,4 +62,14 @@ Format per question:
 - **Assumed for now:** The weight-profile link is not on the subject form yet (arrives with Phase 2). Deactivating a subject only flips `is_active`; existing class offerings/history are untouched. Code: `app/Concerns/SubjectValidationRules.php`.
 - **Decided:**
 
+## Class offering teacher/subject eligibility and grading links?
+- **Why it matters:** `class_offerings.teacher_id` is nullable and `grading_scheme_id`/`weight_profile_id` exist but Phase 2 grading rules do not exist yet; subjects can be deactivated after an offering is created.
+- **Assumed for now:** The teacher may be any existing teacher (active or not) or nobody yet. The create form offers only active subjects, but validation accepts any existing subject and the edit form keeps a deactivated current subject selectable, so existing offerings stay editable. Grading-scheme/weight-profile fields are not on the form until Phase 2. Code: `app/Concerns/ClassOfferingValidationRules.php`, `app/Concerns/MasterDataOptions.php`.
+- **Decided:**
+
+## Enrollment corrections: edit-only, status fixed?
+- **Why it matters:** Enrollments carry scores/period grades (restrictOnDelete) and `EnrollmentStatus` has only `enrolled`, so there is no specified way to remove, transfer or close an enrollment.
+- **Assumed for now:** No delete and no status field on the forms — status is always `enrolled` (a submitted status is ignored). Mistakes are corrected by editing the enrollment to another section/semester (still at most one enrollment per student per semester). The student dropdown includes inactive students, labelled as such. Code: `app/Concerns/EnrollmentValidationRules.php`, `app/Http/Controllers/Admin/EnrollmentController.php`.
+- **Decided:**
+
 ## _(more questions as they surface during phases)_
