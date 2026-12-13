@@ -48,8 +48,16 @@ test('email is stored in lowercase so the user can still log in', function () {
 
     $this->post(route('logout'));
 
+    // Email is not a credential in SPMS (decision 2): logging in by email must fail.
     $this->post(route('login.store'), [
         'email' => 'Test@Example.com',
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+
+    $this->post(route('login.store'), [
+        'username' => $user->username,
         'password' => 'password',
     ]);
 

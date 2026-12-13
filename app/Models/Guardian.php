@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Guardian extends Model
 {
-    protected $fillable = ['user_id', 'full_name', 'contact_no'];
+    protected $fillable = ['user_id', 'full_name', 'contact_no', 'is_active'];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
 
     public function user(): BelongsTo
     {

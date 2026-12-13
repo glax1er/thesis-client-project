@@ -67,6 +67,14 @@ class ClassOffering extends Model
             throw new \RuntimeException("Class offering {$this->id} has no weight profile.");
         }
 
+        $scheme = $this->effectiveScheme();
+
+        if ((int) $profile->grading_scheme_id !== (int) $scheme->id) {
+            throw new \RuntimeException(
+                "Class offering {$this->id} weight profile {$profile->id} belongs to grading scheme {$profile->grading_scheme_id}, not the effective scheme {$scheme->id}."
+            );
+        }
+
         return $profile;
     }
 
