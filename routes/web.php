@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\SchoolYearController;
+use App\Http\Controllers\Admin\SectionController;
+use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +58,38 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('guardians/{guardian}/password', [GuardianController::class, 'resetPassword'])->name('guardians.password.update');
     Route::post('guardians/{guardian}/students', [GuardianController::class, 'linkStudent'])->name('guardians.students.store');
     Route::delete('guardians/{guardian}/students/{student}', [GuardianController::class, 'unlinkStudent'])->name('guardians.students.destroy');
+
+    // School years. "create" before "{schoolYear}" routes. No delete:
+    // semesters restrict deletion, so a year is retired by unmarking
+    // it current, never removed from history.
+    Route::get('school-years', [SchoolYearController::class, 'index'])->name('school-years.index');
+    Route::get('school-years/create', [SchoolYearController::class, 'create'])->name('school-years.create');
+    Route::post('school-years', [SchoolYearController::class, 'store'])->name('school-years.store');
+    Route::get('school-years/{schoolYear}/edit', [SchoolYearController::class, 'edit'])->name('school-years.edit');
+    Route::patch('school-years/{schoolYear}', [SchoolYearController::class, 'update'])->name('school-years.update');
+
+    // Semesters. Same pattern; "create" before "{semester}" routes.
+    Route::get('semesters', [SemesterController::class, 'index'])->name('semesters.index');
+    Route::get('semesters/create', [SemesterController::class, 'create'])->name('semesters.create');
+    Route::post('semesters', [SemesterController::class, 'store'])->name('semesters.store');
+    Route::get('semesters/{semester}/edit', [SemesterController::class, 'edit'])->name('semesters.edit');
+    Route::patch('semesters/{semester}', [SemesterController::class, 'update'])->name('semesters.update');
+
+    // Sections. Same pattern; "create" before "{section}" routes.
+    Route::get('sections', [SectionController::class, 'index'])->name('sections.index');
+    Route::get('sections/create', [SectionController::class, 'create'])->name('sections.create');
+    Route::post('sections', [SectionController::class, 'store'])->name('sections.store');
+    Route::get('sections/{section}/edit', [SectionController::class, 'edit'])->name('sections.edit');
+    Route::patch('sections/{section}', [SectionController::class, 'update'])->name('sections.update');
+
+    // Subjects. Same pattern plus deactivate/reactivate via is_active.
+    Route::get('subjects', [SubjectController::class, 'index'])->name('subjects.index');
+    Route::get('subjects/create', [SubjectController::class, 'create'])->name('subjects.create');
+    Route::post('subjects', [SubjectController::class, 'store'])->name('subjects.store');
+    Route::get('subjects/{subject}/edit', [SubjectController::class, 'edit'])->name('subjects.edit');
+    Route::patch('subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
+    Route::patch('subjects/{subject}/deactivate', [SubjectController::class, 'deactivate'])->name('subjects.deactivate');
+    Route::patch('subjects/{subject}/reactivate', [SubjectController::class, 'reactivate'])->name('subjects.reactivate');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

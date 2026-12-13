@@ -47,4 +47,19 @@ Format per question:
 - **Assumed for now:** Relationship is optional free text (e.g. "Mother", "Father", "Aunt"). Any existing student can be linked, active or not. Linking/unlinking happens on the guardian edit page; linking an already-linked student is a validation error. Unlinking removes only the pivot row. Code: `app/Http/Controllers/Admin/GuardianController.php`, `app/Http/Requests/Admin/LinkGuardianStudentRequest.php`.
 - **Decided:**
 
+## "Current" flags on school years and semesters?
+- **Why it matters:** Both tables have `is_current`, but nothing specifies whether marking one current should clear the others, over what scope (globally or per school year), or whether there must always be exactly one current.
+- **Assumed for now:** At most one current school year overall; at most one current semester *per school year*. Marking one current (create or edit checkbox) clears the flag on the others in the same transaction. Having none current is allowed. School years, semesters and sections have no delete action (their FKs restrict deletion); a year/semester is retired by unmarking it current. Code: `app/Http/Controllers/Admin/SchoolYearController.php`, `app/Http/Controllers/Admin/SemesterController.php`, traits in `app/Concerns/*ValidationRules.php`.
+- **Decided:**
+
+## Section year level and adviser rules?
+- **Why it matters:** `sections.year_level` is a nullable string and `adviser_id` a nullable teacher FK, with no specified set of year levels or adviser eligibility.
+- **Assumed for now:** Year level is free text (e.g. "Grade 7"); the adviser may be any existing teacher, active or not, or nobody. Code: `app/Concerns/SectionValidationRules.php`.
+- **Decided:**
+
+## Subject weight profile and deactivation effect?
+- **Why it matters:** `subjects.weight_profile_id` exists but grading rules (Phase 2 seeders/UI) do not exist yet, so there is nothing to pick from; and it is unspecified whether deactivating a subject should block its existing class offerings.
+- **Assumed for now:** The weight-profile link is not on the subject form yet (arrives with Phase 2). Deactivating a subject only flips `is_active`; existing class offerings/history are untouched. Code: `app/Concerns/SubjectValidationRules.php`.
+- **Decided:**
+
 ## _(more questions as they surface during phases)_

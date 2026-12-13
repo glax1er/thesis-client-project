@@ -1,9 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Book,
     BookOpen,
     Briefcase,
+    CalendarDays,
+    CalendarRange,
     FolderGit2,
     GraduationCap,
+    Layers,
     LayoutGrid,
     Users,
 } from 'lucide-react';
@@ -22,7 +26,11 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as guardiansIndex } from '@/routes/admin/guardians';
+import { index as schoolYearsIndex } from '@/routes/admin/school-years';
+import { index as sectionsIndex } from '@/routes/admin/sections';
+import { index as semestersIndex } from '@/routes/admin/semesters';
 import { index as studentsIndex } from '@/routes/admin/students';
+import { index as subjectsIndex } from '@/routes/admin/subjects';
 import { index as teachersIndex } from '@/routes/admin/teachers';
 import type { Auth, NavItem } from '@/types';
 
@@ -68,6 +76,26 @@ export function AppSidebar() {
                       title: 'Guardians',
                       href: guardiansIndex(),
                       icon: Users,
+                  },
+                  {
+                      title: 'School Years',
+                      href: schoolYearsIndex(),
+                      icon: CalendarRange,
+                  },
+                  {
+                      title: 'Semesters',
+                      href: semestersIndex(),
+                      icon: CalendarDays,
+                  },
+                  {
+                      title: 'Sections',
+                      href: sectionsIndex(),
+                      icon: Layers,
+                  },
+                  {
+                      title: 'Subjects',
+                      href: subjectsIndex(),
+                      icon: Book,
                   },
               ]
             : mainNavItems;
