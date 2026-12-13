@@ -21,4 +21,14 @@ enum UserRole: string
             self::Guardian => 'Parent / Guardian',
         };
     }
+
+    public function home(): string
+    {
+        return match ($this) {
+            self::Admin => '/admin',
+            self::Teacher => '/teacher',
+            self::Student => '/student',
+            self::Guardian => '/guardian',
+        };
+    }
 }
