@@ -45,19 +45,96 @@ it('keeps non-admins out of every student action', function (UserRole $role) {
     ])->assertForbidden();
 })->with([UserRole::Teacher, UserRole::Student, UserRole::Guardian]);
 
-it('lists students for the admin', function () {
+it('lists students for the admin, 15 per page', function () {
     $admin = studentAdmin();
     Student::factory()->create(['first_name' => 'Ana', 'last_name' => 'Santos']);
+    Student::factory()->count(15)->create();
 
     $this->actingAs($admin)
         ->get(route('admin.students.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/students/index')
-            ->has('students', 1)
-            ->where('students.0.first_name', 'Ana')
-            ->where('students.0.user.role', 'student')
+            ->has('students.data', 15)
+            ->where('students.per_page', 15)
+            ->where('students.total', 16)
+            ->where('students.last_page', 2)
+            ->where('filters.search', null)
         );
+});
+
+it('searches students by student number or name', function () {
+    $admin = studentAdmin();
+    Student::factory()->create(['student_no' => 'S4001', 'first_name' => 'Zzz', 'last_name' => 'Quezon']);
+    Student::factory()->create(['student_no' => 'S4002', 'first_name' => 'Ana', 'last_name' => 'Santos']);
+    Student::factory()->create(['student_no' => 'S4003', 'first_name' => 'Juan', 'last_name' => 'Dela Cruz']);
+
+    // By (partial) student number.
+    $this->actingAs($admin)
+        ->get(route('admin.students.index', ['search' => '4001']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students.data', 1)
+            ->where('students.data.0.student_no', 'S4001')
+            ->where('filters.search', '4001')
+        );
+
+    // By last name.
+    $this->actingAs($admin)
+        ->get(route('admin.students.index', ['search' => 'Santos']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students.data', 1)
+            ->where('students.data.0.student_no', 'S4002')
+        );
+
+    // By full name ("first last").
+    $this->actingAs($admin)
+        ->get(route('admin.students.index', ['search' => 'Juan Dela']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students.data', 1)
+            ->where('students.data.0.student_no', 'S4003')
+        );
+
+    // No match: empty page, not an error.
+    $this->actingAs($admin)
+        ->get(route('admin.students.index', ['search' => 'no-such-student']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students.data', 0)
+            ->where('students.total', 0)
+        );
+});
+
+it('treats search wildcards literally when searching students', function () {
+    $admin = studentAdmin();
+    Student::factory()->create(['student_no' => 'S_1']);
+    Student::factory()->create(['student_no' => 'SX1']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.students.index', ['search' => 'S_1']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students.data', 1)
+            ->where('students.data.0.student_no', 'S_1')
+        );
+});
+
+it('keeps the search term in student page links', function () {
+    $admin = studentAdmin();
+    Student::factory()->count(16)->create(['last_name' => 'Santos']);
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.students.index', ['search' => 'Santos', 'page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students.data', 1)
+            ->where('students.total', 16)
+            ->where('students.current_page', 2)
+            ->where('filters.search', 'Santos')
+        );
+
+    $links = $response->viewData('page')['props']['students']['links'];
+    $urls = implode(' ', array_column($links, 'url'));
+
+    expect($urls)->toContain('search=Santos')
+        ->and($urls)->toContain('page=1');
 });
 
 it('shows the create page (create is not captured by student routes)', function () {

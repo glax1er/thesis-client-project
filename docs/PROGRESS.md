@@ -1,7 +1,7 @@
 # SPMS Progress
 
-_Last updated: 2026-12-13 — Phase 1a (Students) implemented and committed (see git log for hash).
-Next: Phase 1b — remaining admin master data CRUD. STOP here until "continue"._
+_Last updated: 2026-12-14 — searching/pagination on all people lists + Phase 1b-i (Teachers, Guardians) implemented and committed (see git log for hash).
+Next: Phase 1b-ii / Phase 2 — remaining admin master data CRUD and rule settings. STOP here until "continue"._
 
 ## Where we are
 
@@ -22,6 +22,10 @@ Missing: all domain controllers/pages (admin CRUD, faculty worksheets, portals, 
   - [x] Phase 1a — Students (done 2026-12-13): admin list/create/edit, deactivate/reactivate (student + user `is_active` in one transaction), admin password reset. `StudentPolicy` + Form Requests, routes under `role:admin`, `students/create` before `students/{student}/*`. Creating a student also creates the student login (username = lowercase student number, decision 2). Student factory added.
   - [x] Account deletion removed from settings (route, controller method, `ProfileDeleteRequest`, delete button/component, old tests replaced with a 405 regression test) — accounts are deactivated, never deleted.
   - Verified: `php artisan test` 62 passed (16 new Student tests); `npm run types:check` clean; Pint + vp fmt/lint clean on changed files.
+  - [x] Lists get search + pagination (2026-12-14): students/teachers/guardians index pages search by ID number or name (LIKE wildcards escaped; students also match full name "first last" / "last, first"), 15 per page, search kept in page links (`withQueryString`). Shared `ListSearch` trait + `list-search.tsx`/`pagination-links.tsx` components. List props are now paginators (`students.data` etc.) + `filters.search`.
+  - [x] Phase 1b-i — Teachers (2026-12-14): same pattern as students (list/create/edit, deactivate/reactivate profile+user in one transaction, admin password reset), plus `employee_no`. ASSUMPTION: `employee_no` is required on the forms and its lowercase form is the username (see open-questions). `TeacherPolicy` + Form Requests, routes under `role:admin`, sidebar entry. Teacher factory added.
+  - [x] Phase 1b-i — Guardians (2026-12-14): same pattern, plus linking/unlinking students with an optional free-text `relationship` on the edit page (already-linked = validation error; unlink removes only the pivot row, 404 if not linked). ASSUMPTIONS: admin-entered username stored lowercase (no ID column to derive from); any existing student may be linked; `is_active` is never accepted from the profile form — only the deactivate/reactivate actions flip it (Phase 0 reviewer note b). `GuardianPolicy` + Form Requests (+ `LinkGuardianStudentRequest`), routes under `role:admin`, sidebar entry. Guardian factory added. No new migration needed (tables + `guardians.is_active` already exist).
+  - Verified: `php artisan test` 107 passed (45 net new tests: student search/pagination + teacher + guardian management incl. role datasets); `npm run types:check` clean; `npm run build` OK; Pint + vp fmt/lint clean on changed files.
 - [ ] Phase 2 — Admin rule settings + idempotent seeders (default K-12 + college example)
 - [ ] Phase 3 — Faculty class record / period worksheet / POST / print summary
 - [ ] Phase 4 — Intervention column + per-class status overrides

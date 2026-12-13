@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Concerns\ListSearch;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResetStudentPasswordRequest;
@@ -9,7 +10,9 @@ use App\Http\Requests\Admin\StoreStudentRequest;
 use App\Http\Requests\Admin\UpdateStudentRequest;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -18,17 +21,33 @@ use Inertia\Response;
 
 class StudentController extends Controller
 {
-    public function index(): Response
+    use ListSearch;
+
+    public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Student::class);
+
+        $search = $this->listSearch($request);
+        $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $students = Student::query()
             ->select(['id', 'user_id', 'student_no', 'first_name', 'last_name', 'contact_no', 'is_active'])
             ->with(['user:id,username,name,is_active,role'])
+            ->when($pattern !== null, function (Builder $query) use ($pattern) {
+                $query->where(function (Builder $query) use ($pattern) {
+                    $query->where('student_no', 'like', $pattern)
+                        ->orWhere('first_name', 'like', $pattern)
+                        ->orWhere('last_name', 'like', $pattern)
+                        // Full-name searches: "Juan Dela Cruz" and "Dela Cruz, Juan".
+                        ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", [$pattern])
+                        ->orWhereRaw("CONCAT(last_name, ', ', first_name) LIKE ?", [$pattern]);
+                });
+            })
             ->orderBy('last_name')
             ->orderBy('first_name')
-            ->get()
-            ->map(fn (Student $student) => [
+            ->paginate(15)
+            ->withQueryString() // keeps ?search=... in the page links
+            ->through(fn (Student $student) => [
                 'id' => $student->id,
                 'student_no' => $student->student_no,
                 'first_name' => $student->first_name,
@@ -44,7 +63,10 @@ class StudentController extends Controller
                 ],
             ]);
 
-        return Inertia::render('admin/students/index', ['students' => $students]);
+        return Inertia::render('admin/students/index', [
+            'students' => $students,
+            'filters' => ['search' => $search],
+        ]);
     }
 
     public function create(): Response

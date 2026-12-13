@@ -2,19 +2,24 @@
 
 namespace App\Models;
 
+use Database\Factories\TeacherFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Teacher extends Model
 {
+    /** @use HasFactory<TeacherFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'user_id', 'employee_no', 'full_name', 'contact_no', 'is_active',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];  
+        return ['is_active' => 'boolean'];
     }
 
     public function user(): BelongsTo

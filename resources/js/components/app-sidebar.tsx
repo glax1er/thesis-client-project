@@ -1,5 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, GraduationCap, LayoutGrid } from 'lucide-react';
+import {
+    BookOpen,
+    Briefcase,
+    FolderGit2,
+    GraduationCap,
+    LayoutGrid,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,7 +21,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as guardiansIndex } from '@/routes/admin/guardians';
 import { index as studentsIndex } from '@/routes/admin/students';
+import { index as teachersIndex } from '@/routes/admin/teachers';
 import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -49,6 +58,16 @@ export function AppSidebar() {
                       title: 'Students',
                       href: studentsIndex(),
                       icon: GraduationCap,
+                  },
+                  {
+                      title: 'Teachers',
+                      href: teachersIndex(),
+                      icon: Briefcase,
+                  },
+                  {
+                      title: 'Guardians',
+                      href: guardiansIndex(),
+                      icon: Users,
                   },
               ]
             : mainNavItems;

@@ -1,10 +1,18 @@
 import { Head, Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
 import Heading from '@/components/heading';
+import ListSearch from '@/components/list-search';
+import PaginationLinks from '@/components/pagination-links';
+import { Button } from '@/components/ui/button';
 import { create, edit, index } from '@/routes/admin/students';
+import type { Paginated } from '@/types/pagination';
 import type { StudentSummary } from '@/types/student';
 
-export default function Index({ students }: { students: StudentSummary[] }) {
+type PageProps = {
+    students: Paginated<StudentSummary>;
+    filters: { search: string | null };
+};
+
+export default function Index({ students, filters }: PageProps) {
     return (
         <>
             <Head title="Students" />
@@ -20,72 +28,89 @@ export default function Index({ students }: { students: StudentSummary[] }) {
                     </Button>
                 </div>
 
-                {students.length === 0 ? (
+                <ListSearch
+                    action={index().url}
+                    search={filters.search}
+                    placeholder="Search by student no. or name…"
+                />
+
+                {students.total === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No students yet. Create the first one to get started.
+                        {filters.search
+                            ? `No students match “${filters.search}”.`
+                            : 'No students yet. Create the first one to get started.'}
                     </p>
                 ) : (
-                    <div className="overflow-x-auto rounded-lg border">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-muted/50">
-                                <tr>
-                                    <th className="px-4 py-2 font-medium">
-                                        Student no.
-                                    </th>
-                                    <th className="px-4 py-2 font-medium">
-                                        Name
-                                    </th>
-                                    <th className="px-4 py-2 font-medium">
-                                        Username
-                                    </th>
-                                    <th className="px-4 py-2 font-medium">
-                                        Contact
-                                    </th>
-                                    <th className="px-4 py-2 font-medium">
-                                        Status
-                                    </th>
-                                    <th className="px-4 py-2 font-medium">
-                                        <span className="sr-only">Actions</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {students.map((student) => (
-                                    <tr key={student.id} className="border-t">
-                                        <td className="px-4 py-2">
-                                            {student.student_no}
-                                        </td>
-                                        <td className="px-4 py-2">
-                                            {student.first_name}{' '}
-                                            {student.last_name}
-                                        </td>
-                                        <td className="px-4 py-2">
-                                            {student.user.username}
-                                        </td>
-                                        <td className="px-4 py-2">
-                                            {student.contact_no ?? '—'}
-                                        </td>
-                                        <td className="px-4 py-2">
-                                            {student.is_active
-                                                ? 'Active'
-                                                : 'Inactive'}
-                                        </td>
-                                        <td className="px-4 py-2 text-right">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <Link href={edit(student)}>
-                                                    Edit
-                                                </Link>
-                                            </Button>
-                                        </td>
+                    <>
+                        <div className="overflow-x-auto rounded-lg border">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-muted/50">
+                                    <tr>
+                                        <th className="px-4 py-2 font-medium">
+                                            Student no.
+                                        </th>
+                                        <th className="px-4 py-2 font-medium">
+                                            Name
+                                        </th>
+                                        <th className="px-4 py-2 font-medium">
+                                            Username
+                                        </th>
+                                        <th className="px-4 py-2 font-medium">
+                                            Contact
+                                        </th>
+                                        <th className="px-4 py-2 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-4 py-2 font-medium">
+                                            <span className="sr-only">
+                                                Actions
+                                            </span>
+                                        </th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    {students.data.map((student) => (
+                                        <tr
+                                            key={student.id}
+                                            className="border-t"
+                                        >
+                                            <td className="px-4 py-2">
+                                                {student.student_no}
+                                            </td>
+                                            <td className="px-4 py-2">
+                                                {student.first_name}{' '}
+                                                {student.last_name}
+                                            </td>
+                                            <td className="px-4 py-2">
+                                                {student.user.username}
+                                            </td>
+                                            <td className="px-4 py-2">
+                                                {student.contact_no ?? '—'}
+                                            </td>
+                                            <td className="px-4 py-2">
+                                                {student.is_active
+                                                    ? 'Active'
+                                                    : 'Inactive'}
+                                            </td>
+                                            <td className="px-4 py-2 text-right">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    asChild
+                                                >
+                                                    <Link href={edit(student)}>
+                                                        Edit
+                                                    </Link>
+                                                </Button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <PaginationLinks paginated={students} />
+                    </>
                 )}
             </div>
         </>
