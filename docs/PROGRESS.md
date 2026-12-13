@@ -1,7 +1,7 @@
 # SPMS Progress
 
-_Last updated: 2026-12-13 — Phase 0 implemented, reviewed, and committed (see git log for hash).
-Next: Phase 1 plan (planner agent, plan mode) presented for approval. STOP here until "continue"._
+_Last updated: 2026-12-13 — Phase 1a (Students) implemented and committed (see git log for hash).
+Next: Phase 1b — remaining admin master data CRUD. STOP here until "continue"._
 
 ## Where we are
 
@@ -13,11 +13,15 @@ Missing: all domain controllers/pages (admin CRUD, faculty worksheets, portals, 
 - [x] Phase 0 — Cleanup and docs (done 2026-12-13)
   - New migration `2026_12_13_131910_phase0_cleanup`: unique `(grading_scheme_id, min_score)` + `(class_offering_id, min_score)`; `restrictOnDelete` on `posted_by`/`approved_by`/`recorded_by`; `guardians.is_active`.
   - `ClassOffering::effectiveWeightProfile()` scheme-match guard; `EnrollmentStatus` enum + cast (single case `enrolled` — ASSUMPTION, see open-questions); Guardian `is_active` fillable+cast.
-  - Dead auth pages were already gone; **dead tests not yet deleted** — `RegistrationTest`, `PasswordResetTest`, `EmailVerificationTest`, `VerificationNotificationTest` still exist (16 skipped) because file deletion was denied pending explicit approval. Delete them on approval.
+  - Dead auth pages were already gone; dead tests (`RegistrationTest`, `PasswordResetTest`, `EmailVerificationTest`, `VerificationNotificationTest`) deleted 2026-12-13 (commit `deleted test files`).
   - `docs/decisions.md` (9 decisions) + `docs/open-questions.md` created. Stale starter tests fixed to username/role-home behavior (`AuthenticationTest`, `TwoFactorChallengeTest`, `DashboardTest`, `ProfileUpdateTest`).
   - Verified: `php artisan test` 47 passed / 16 skipped (the dead tests above); `npm run types:check` clean. New `Phase0CleanupTest` 12 tests.
   - Reviewer notes for later: (a) before applying the migration to the real `spms` DB, read-only check for duplicate `min_score`s and non-`enrolled` enrollment statuses (MySQL DDL implicit-commits; enum cast throws on stray values) — needs approval to touch `spms`; (b) Phase 1 guardian CRUD must validate `is_active` explicitly (admin-only), not rely on `$fillable`.
+  - 2026-12-13 (Phase 1a approval): read-only checks on `spms` were clean (no duplicate `min_score`s; enrollments only `enrolled`), and `php artisan migrate` on `spms` was a no-op — Phase 0 migration was already applied there (batch 8).
 - [ ] Phase 1 — Admin master data CRUD (+ admin sidebar)
+  - [x] Phase 1a — Students (done 2026-12-13): admin list/create/edit, deactivate/reactivate (student + user `is_active` in one transaction), admin password reset. `StudentPolicy` + Form Requests, routes under `role:admin`, `students/create` before `students/{student}/*`. Creating a student also creates the student login (username = lowercase student number, decision 2). Student factory added.
+  - [x] Account deletion removed from settings (route, controller method, `ProfileDeleteRequest`, delete button/component, old tests replaced with a 405 regression test) — accounts are deactivated, never deleted.
+  - Verified: `php artisan test` 62 passed (16 new Student tests); `npm run types:check` clean; Pint + vp fmt/lint clean on changed files.
 - [ ] Phase 2 — Admin rule settings + idempotent seeders (default K-12 + college example)
 - [ ] Phase 3 — Faculty class record / period worksheet / POST / print summary
 - [ ] Phase 4 — Intervention column + per-class status overrides
