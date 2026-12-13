@@ -3,12 +3,17 @@
 namespace App\Models;
 
 use App\Enums\EnrollmentStatus;
+use Database\Factories\EnrollmentFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Enrollment extends Model
 {
+    /** @use HasFactory<EnrollmentFactory> */
+    use HasFactory;
+
     protected $fillable = ['student_id', 'section_id', 'semester_id', 'status'];
 
     protected function casts(): array
@@ -31,6 +36,13 @@ class Enrollment extends Model
         return $this->belongsTo(Semester::class);
     }
 
-    public function scores(): HasMany { return $this->hasMany(Score::class); }
-    public function periodGrades(): HasMany { return $this->hasMany(PeriodGrade::class); }
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class);
+    }
+
+    public function periodGrades(): HasMany
+    {
+        return $this->hasMany(PeriodGrade::class);
+    }
 }

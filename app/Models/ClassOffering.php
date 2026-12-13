@@ -2,13 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\ClassOfferingFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class ClassOffering extends Model
 {
+    /** @use HasFactory<ClassOfferingFactory> */
+    use HasFactory;
+
     protected $fillable = ['semester_id', 'section_id', 'subject_id', 'teacher_id', 'room', 'grading_scheme_id', 'weight_profile_id'];
 
     public function semester(): BelongsTo
@@ -95,5 +100,8 @@ class ClassOffering extends Model
             ->first()?->color;
     }
 
-    public function classPeriods(): HasMany { return $this->hasMany(ClassPeriod::class); }
+    public function classPeriods(): HasMany
+    {
+        return $this->hasMany(ClassPeriod::class);
+    }
 }
