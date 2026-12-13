@@ -2,13 +2,23 @@
 
 namespace App\Models;
 
+use Database\Factories\GuardianFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Guardian extends Model
 {
-    protected $fillable = ['user_id', 'full_name', 'contact_no'];
+    /** @use HasFactory<GuardianFactory> */
+    use HasFactory;
+
+    protected $fillable = ['user_id', 'full_name', 'contact_no', 'is_active'];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
 
     public function user(): BelongsTo
     {

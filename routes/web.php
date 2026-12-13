@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\TeacherController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -18,6 +21,39 @@ Route::get('dashboard', fn (Request $request) => redirect($request->user()->role
 // Every page added inside a group inherits both checks automatically.
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Admin']))->name('home');
+
+    // Students. "create" is registered before "{student}" routes so it is
+    // never captured as a student id/parameter.
+    Route::get('students', [StudentController::class, 'index'])->name('students.index');
+    Route::get('students/create', [StudentController::class, 'create'])->name('students.create');
+    Route::post('students', [StudentController::class, 'store'])->name('students.store');
+    Route::get('students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit');
+    Route::patch('students/{student}', [StudentController::class, 'update'])->name('students.update');
+    Route::patch('students/{student}/deactivate', [StudentController::class, 'deactivate'])->name('students.deactivate');
+    Route::patch('students/{student}/reactivate', [StudentController::class, 'reactivate'])->name('students.reactivate');
+    Route::patch('students/{student}/password', [StudentController::class, 'resetPassword'])->name('students.password.update');
+
+    // Teachers. Same pattern as students; "create" before "{teacher}" routes.
+    Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
+    Route::get('teachers/create', [TeacherController::class, 'create'])->name('teachers.create');
+    Route::post('teachers', [TeacherController::class, 'store'])->name('teachers.store');
+    Route::get('teachers/{teacher}/edit', [TeacherController::class, 'edit'])->name('teachers.edit');
+    Route::patch('teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
+    Route::patch('teachers/{teacher}/deactivate', [TeacherController::class, 'deactivate'])->name('teachers.deactivate');
+    Route::patch('teachers/{teacher}/reactivate', [TeacherController::class, 'reactivate'])->name('teachers.reactivate');
+    Route::patch('teachers/{teacher}/password', [TeacherController::class, 'resetPassword'])->name('teachers.password.update');
+
+    // Guardians. Same pattern as students, plus linking/unlinking students.
+    Route::get('guardians', [GuardianController::class, 'index'])->name('guardians.index');
+    Route::get('guardians/create', [GuardianController::class, 'create'])->name('guardians.create');
+    Route::post('guardians', [GuardianController::class, 'store'])->name('guardians.store');
+    Route::get('guardians/{guardian}/edit', [GuardianController::class, 'edit'])->name('guardians.edit');
+    Route::patch('guardians/{guardian}', [GuardianController::class, 'update'])->name('guardians.update');
+    Route::patch('guardians/{guardian}/deactivate', [GuardianController::class, 'deactivate'])->name('guardians.deactivate');
+    Route::patch('guardians/{guardian}/reactivate', [GuardianController::class, 'reactivate'])->name('guardians.reactivate');
+    Route::patch('guardians/{guardian}/password', [GuardianController::class, 'resetPassword'])->name('guardians.password.update');
+    Route::post('guardians/{guardian}/students', [GuardianController::class, 'linkStudent'])->name('guardians.students.store');
+    Route::delete('guardians/{guardian}/students/{student}', [GuardianController::class, 'unlinkStudent'])->name('guardians.students.destroy');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

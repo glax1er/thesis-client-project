@@ -48,8 +48,16 @@ test('email is stored in lowercase so the user can still log in', function () {
 
     $this->post(route('logout'));
 
+    // Email is not a credential in SPMS (decision 2): logging in by email must fail.
     $this->post(route('login.store'), [
         'email' => 'Test@Example.com',
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+
+    $this->post(route('login.store'), [
+        'username' => $user->username,
         'password' => 'password',
     ]);
 
@@ -91,36 +99,16 @@ test('email verification status is unchanged when the email address is unchanged
     expect($user->refresh()->email_verified_at)->not->toBeNull();
 });
 
-test('user can delete their account', function () {
+test('accounts cannot be deleted from settings (deactivate, never delete)', function () {
     $user = User::factory()->create();
 
-    $response = $this
+    $this
         ->actingAs($user)
-        ->delete(route('profile.destroy'), [
+        ->delete('/settings/profile', [
             'password' => 'password',
-        ]);
+        ])
+        ->assertStatus(405);
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect(route('home'));
-
-    $this->assertGuest();
-    expect($user->fresh())->toBeNull();
-});
-
-test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
-
-    $response = $this
-        ->actingAs($user)
-        ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
-
+    $this->assertAuthenticatedAs($user);
     expect($user->fresh())->not->toBeNull();
 });

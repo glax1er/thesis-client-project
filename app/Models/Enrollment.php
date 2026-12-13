@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EnrollmentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Enrollment extends Model
 {
     protected $fillable = ['student_id', 'section_id', 'semester_id', 'status'];
+
+    protected function casts(): array
+    {
+        return ['status' => EnrollmentStatus::class];
+    }
 
     public function student(): BelongsTo
     {
