@@ -184,6 +184,52 @@ it('keeps only one default scheme when marking another scheme default on update'
         ->and($current->fresh()->is_default)->toBeFalse();
 });
 
+it('sends guests to login and non-admins out of the grading-rules landing', function (UserRole $role) {
+    $this->actingAs(User::factory()->create(['role' => $role]))
+        ->get(route('admin.grading-rules'))
+        ->assertForbidden();
+})->with([UserRole::Teacher, UserRole::Student, UserRole::Guardian]);
+
+it('sends guests to login for the grading-rules landing', function () {
+    $this->get(route('admin.grading-rules'))->assertRedirect('/login');
+});
+
+it('redirects the grading-rules landing to scheme creation when no scheme exists', function () {
+    $this->actingAs(schemeAdmin())
+        ->get(route('admin.grading-rules'))
+        ->assertRedirect(route('admin.grading-schemes.create'));
+});
+
+it('redirects the grading-rules landing to the only scheme when there is one', function () {
+    $scheme = GradingScheme::factory()->create();
+
+    $this->actingAs(schemeAdmin())
+        ->get(route('admin.grading-rules'))
+        ->assertRedirect(route('admin.grading-schemes.edit', $scheme));
+});
+
+it('redirects the grading-rules landing to the default scheme when several exist', function () {
+    GradingScheme::factory()->create(['name' => 'AAA First Alphabetically']);
+    $default = GradingScheme::factory()->asDefault()->create(['name' => 'ZZZ Default']);
+
+    $this->actingAs(schemeAdmin())
+        ->get(route('admin.grading-rules'))
+        ->assertRedirect(route('admin.grading-schemes.edit', $default));
+});
+
+it('includes every scheme as options on the scheme edit page for the selector', function () {
+    $scheme = GradingScheme::factory()->create(['name' => 'K-12 Quarterly']);
+    GradingScheme::factory()->create(['name' => 'College Semester']);
+
+    $this->actingAs(schemeAdmin())
+        ->get(route('admin.grading-schemes.edit', $scheme))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('schemes', 2)
+            ->where('schemes.0.name', 'College Semester')
+            ->where('schemes.1.name', 'K-12 Quarterly')
+        );
+});
+
 it('allows unmarking the only default scheme', function () {
     $scheme = GradingScheme::factory()->asDefault()->create(['name' => 'K-12 Quarterly']);
 

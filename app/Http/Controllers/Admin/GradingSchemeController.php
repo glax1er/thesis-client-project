@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Concerns\GradingOptions;
 use App\Concerns\ListSearch;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreGradingSchemeRequest;
@@ -17,7 +18,24 @@ use Inertia\Response;
 
 class GradingSchemeController extends Controller
 {
-    use ListSearch;
+    use GradingOptions, ListSearch;
+
+    /**
+     * The Grading Rules landing (Step C navigation): opens on the
+     * default scheme, or the only/first scheme when none is marked
+     * default, or scheme creation when no scheme exists yet.
+     */
+    public function current(): RedirectResponse
+    {
+        Gate::authorize('viewAny', GradingScheme::class);
+
+        $scheme = GradingScheme::query()->where('is_default', true)->first()
+            ?? GradingScheme::query()->orderBy('name')->first();
+
+        return $scheme
+            ? to_route('admin.grading-schemes.edit', $scheme)
+            : to_route('admin.grading-schemes.create');
+    }
 
     public function index(Request $request): Response
     {
@@ -84,6 +102,9 @@ class GradingSchemeController extends Controller
                 'decimal_places' => $gradingScheme->decimal_places,
                 'is_default' => $gradingScheme->is_default,
             ],
+            // The edit page shows a scheme selector only when this
+            // holds more than one scheme (Step C).
+            'schemes' => $this->gradingSchemeOptions(),
         ]);
     }
 

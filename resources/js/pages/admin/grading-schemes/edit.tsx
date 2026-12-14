@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, router } from '@inertiajs/react';
 import GradingSchemeController from '@/actions/App/Http/Controllers/Admin/GradingSchemeController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -7,14 +7,21 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { index } from '@/routes/admin/grading-schemes';
-import type { GradingSchemeSummary } from '@/types/grading';
+import { edit, index } from '@/routes/admin/grading-schemes';
+import type {
+    GradingSchemeOption,
+    GradingSchemeSummary,
+} from '@/types/grading';
 
-export default function Edit({
-    gradingScheme,
-}: {
+const selectClassName =
+    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+
+type EditProps = {
     gradingScheme: GradingSchemeSummary;
-}) {
+    schemes: GradingSchemeOption[];
+};
+
+export default function Edit({ gradingScheme, schemes }: EditProps) {
     return (
         <>
             <Head title={`Edit ${gradingScheme.name}`} />
@@ -27,6 +34,39 @@ export default function Edit({
 
                 <section className="space-y-6">
                     <Heading variant="small" title="Scheme details" />
+
+                    {/* Only shown when more than one scheme exists (Step C). */}
+                    {schemes.length > 1 && (
+                        <div className="grid max-w-xl gap-2">
+                            <Label htmlFor="switch_scheme">
+                                Switch grading scheme
+                            </Label>
+                            <select
+                                id="switch_scheme"
+                                value={gradingScheme.id}
+                                onChange={(event) => {
+                                    const next = schemes.find(
+                                        (scheme) =>
+                                            scheme.id ===
+                                            Number(event.target.value),
+                                    );
+
+                                    if (next) {
+                                        router.visit(edit(next).url);
+                                    }
+                                }}
+                                className={selectClassName}
+                            >
+                                {schemes.map((scheme) => (
+                                    <option key={scheme.id} value={scheme.id}>
+                                        {scheme.name}
+                                        {scheme.is_default ? ' (default)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
+
                     <Form
                         {...GradingSchemeController.update.form(gradingScheme)}
                         className="max-w-xl space-y-6"

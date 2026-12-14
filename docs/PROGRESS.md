@@ -1,7 +1,7 @@
 # SPMS Progress
 
-_Last updated: 2026-12-14 — Scope revised by client: SHS only, DO 015 s. 2026 grading basis (decisions 11–14). Steps A–B done.
-Next: Step C — Admin navigation consolidation (5 sidebar entries + reusable tab layout)._
+_Last updated: 2026-12-14 — Scope revised by client: SHS only, DO 015 s. 2026 grading basis (decisions 11–14). Steps A–C done.
+Next: Step D — Grading rulebook (transmutation scale, calculator rewrite, SHS seeder, rule screens, weight-profile lock)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -9,7 +9,7 @@ The client revised the scope (decisions 11–14): Senior High only, DepEd Order 
 
 - [x] Step A — Docs: decisions 11–14 recorded (decision 6 superseded in part by 12); "college vs K-12" and "grade level" marked answered (SHS only); seven new open questions (year-long vs semester subjects, SHS descriptors, DO 8 fallback weights, Annex D verification, color cut-offs, zero-based rounding, final grade visibility).
 - [x] Step B — Sections (2026-12-14): new migration adds nullable `sections.strand` (free text); `year_level` must be Grade 11 or Grade 12 on create/edit (`YearLevel` enum is the single source of truth; deliberately not cast on the model so legacy rows stay readable); a section with a pre-constraint level may keep it unchanged on edit but cannot switch to another non-SHS level. Code/name stay free text and distinguish classes regardless of level/strand. Form (select + strand input, legacy value kept selectable on edit), list (Strand column) and search (strand included) updated. Verified: `php artisan test` 269 passed; `npm run types:check` clean; `npm run build` OK; Pint + vp clean on changed files. (Dev `spms` DB not migrated — standing rule; migration runs against `spms_test` in tests.)
-- [ ] Step C — Admin navigation: sidebar consolidated to Dashboard / People / School Setup / Classes / Grading Rules with a reusable tab layout; all existing routes kept.
+- [x] Step C — Admin navigation (2026-12-14): sidebar consolidated to Dashboard + People / School Setup / Classes / Grading Rules. One shared config (`resources/js/lib/admin-navigation.ts`) drives both the sidebar entries and the reusable `TabLayout` component, which `AppLayout` mounts for every admin page by URL group — each tab keeps its own URL, the active tab/group highlights by prefix match, and non-admin sidebars are unchanged. All existing routes/controllers/policies/tests untouched. The Grading Rules landing (`admin.grading-rules`) opens on the default scheme (else the only/first scheme, else scheme creation), and the scheme edit page shows a scheme selector only when more than one scheme exists. The Grade Scale / Status Colors / Interventions tabs join the Grading Rules group with their screens in Step D. Verified: `php artisan test` 277 passed (8 new landing/selector/access tests); `npm run types:check` clean; `npm run build` OK; Pint + vp clean on changed files.
 - [ ] Step D — Grading rulebook: transmutation/descriptor scale rows, `uses_transmutation`, `period_grades.initial_grade`, calculator rewrite (transmuted term grade), SHS seeder + generated adjusted transmutation table, Grade Scale / Status Colors / Interventions screens, weight-profile lock (decision 13).
 
 ## Where we are

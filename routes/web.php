@@ -120,6 +120,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // the FKs restrict deletion while anything references these rows,
     // and rule records are kept for history (see docs/decisions.md).
 
+    // Grading Rules landing: opens on the default scheme (Step C
+    // navigation). Registered before the scheme routes for clarity;
+    // the URIs do not overlap.
+    Route::get('grading-rules', [GradingSchemeController::class, 'current'])->name('grading-rules');
+
     // Grading schemes: a named rule set (passing grade, decimal
     // places, and the single default scheme).
     Route::get('grading-schemes', [GradingSchemeController::class, 'index'])->name('grading-schemes.index');
