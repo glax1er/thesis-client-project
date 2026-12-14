@@ -64,8 +64,8 @@ Format per question:
 ## Section year level and adviser rules?
 
 - **Why it matters:** `sections.year_level` is a nullable string and `adviser_id` a nullable teacher FK, with no specified set of year levels or adviser eligibility.
-- **Assumed for now:** Year level is free text (e.g. "Grade 7"); the adviser may be any existing teacher, active or not, or nobody. Code: `app/Concerns/SectionValidationRules.php`.
-- **Decided:**
+- **Assumed for now:** The adviser may be any existing teacher, active or not, or nobody (unchanged). Code: `app/Concerns/SectionValidationRules.php`.
+- **Decided:** 2026-12-14 (Step B) — Year level is Grade 11 or Grade 12 only (`YearLevel` enum, decision 11), required on create/edit; a legacy pre-constraint value may stay unchanged on edit but cannot be switched to another non-SHS level. `strand` is nullable free text. Adviser eligibility assumption above stands unanswered.
 
 ## Subject weight profile and deactivation effect?
 

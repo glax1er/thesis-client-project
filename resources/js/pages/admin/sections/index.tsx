@@ -31,7 +31,7 @@ export default function Index({ sections, filters }: PageProps) {
                 <ListSearch
                     action={index().url}
                     search={filters.search}
-                    placeholder="Search by code, year level or adviser…"
+                    placeholder="Search by code, year level, strand or adviser…"
                 />
 
                 {sections.total === 0 ? (
@@ -51,6 +51,9 @@ export default function Index({ sections, filters }: PageProps) {
                                         </th>
                                         <th className="px-4 py-2 font-medium">
                                             Year level
+                                        </th>
+                                        <th className="px-4 py-2 font-medium">
+                                            Strand
                                         </th>
                                         <th className="px-4 py-2 font-medium">
                                             Adviser
@@ -73,6 +76,9 @@ export default function Index({ sections, filters }: PageProps) {
                                             </td>
                                             <td className="px-4 py-2">
                                                 {section.year_level ?? '—'}
+                                            </td>
+                                            <td className="px-4 py-2">
+                                                {section.strand ?? '—'}
                                             </td>
                                             <td className="px-4 py-2">
                                                 {section.adviser?.full_name ??

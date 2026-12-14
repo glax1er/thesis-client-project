@@ -15,7 +15,8 @@ class SectionFactory extends Factory
     {
         return [
             'code' => fake()->unique()->bothify('SEC-##??'),
-            'year_level' => 'Grade '.fake()->numberBetween(1, 12),
+            'year_level' => fake()->randomElement(['Grade 11', 'Grade 12']),
+            'strand' => null,
             'adviser_id' => Teacher::factory(),
         ];
     }

@@ -13,7 +13,7 @@ class Section extends Model
     /** @use HasFactory<SectionFactory> */
     use HasFactory;
 
-    protected $fillable = ['code', 'year_level', 'adviser_id'];
+    protected $fillable = ['code', 'year_level', 'strand', 'adviser_id'];
 
     public function adviser(): BelongsTo
     {

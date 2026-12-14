@@ -29,6 +29,7 @@ export type SectionSummary = {
     id: number;
     code: string;
     year_level: string | null;
+    strand: string | null;
     adviser_id: number | null;
     adviser: TeacherOption | null;
 };

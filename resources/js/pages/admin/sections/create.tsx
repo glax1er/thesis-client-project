@@ -11,6 +11,9 @@ import type { TeacherOption } from '@/types/master-data';
 const selectClassName =
     'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
 
+// Mirrors the server-side YearLevel enum (the single source of truth).
+const yearLevels = ['Grade 11', 'Grade 12'];
+
 export default function Create({ teachers }: { teachers: TeacherOption[] }) {
     return (
         <>
@@ -35,22 +38,43 @@ export default function Create({ teachers }: { teachers: TeacherOption[] }) {
                                     name="code"
                                     required
                                     autoComplete="off"
-                                    placeholder="e.g. RIZAL-7"
+                                    placeholder="e.g. STEM 11A"
                                 />
                                 <InputError message={errors.code} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="year_level">
-                                    Year level (optional)
-                                </Label>
-                                <Input
+                                <Label htmlFor="year_level">Year level</Label>
+                                <select
                                     id="year_level"
                                     name="year_level"
-                                    autoComplete="off"
-                                    placeholder="e.g. Grade 7"
-                                />
+                                    required
+                                    defaultValue=""
+                                    className={selectClassName}
+                                >
+                                    <option value="" disabled>
+                                        Select a year level…
+                                    </option>
+                                    {yearLevels.map((level) => (
+                                        <option key={level} value={level}>
+                                            {level}
+                                        </option>
+                                    ))}
+                                </select>
                                 <InputError message={errors.year_level} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="strand">
+                                    Strand (optional)
+                                </Label>
+                                <Input
+                                    id="strand"
+                                    name="strand"
+                                    autoComplete="off"
+                                    placeholder="e.g. STEM"
+                                />
+                                <InputError message={errors.strand} />
                             </div>
 
                             <div className="grid gap-2">
