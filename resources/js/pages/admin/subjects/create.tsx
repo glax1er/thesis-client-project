@@ -6,8 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { create, index } from '@/routes/admin/subjects';
+import type { WeightProfileOption } from '@/types/grading';
 
-export default function Create() {
+const selectClassName =
+    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+
+export default function Create({
+    weightProfiles,
+}: {
+    weightProfiles: WeightProfileOption[];
+}) {
     return (
         <>
             <Head title="New subject" />
@@ -46,6 +54,32 @@ export default function Create() {
                                     placeholder="e.g. Mathematics 7"
                                 />
                                 <InputError message={errors.title} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="weight_profile_id">
+                                    Default weight profile (optional)
+                                </Label>
+                                <select
+                                    id="weight_profile_id"
+                                    name="weight_profile_id"
+                                    defaultValue=""
+                                    className={selectClassName}
+                                >
+                                    <option value="">None</option>
+                                    {weightProfiles.map((profile) => (
+                                        <option
+                                            key={profile.id}
+                                            value={profile.id}
+                                        >
+                                            {profile.name} (
+                                            {profile.scheme_name})
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError
+                                    message={errors.weight_profile_id}
+                                />
                             </div>
 
                             <Button

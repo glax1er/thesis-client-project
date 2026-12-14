@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { create, index } from '@/routes/admin/class-offerings';
+import type { GradingSchemeOption, WeightProfileOption } from '@/types/grading';
 import type {
     SectionOption,
     SemesterOption,
@@ -21,6 +22,8 @@ type CreateProps = {
     sections: SectionOption[];
     subjects: SubjectOption[];
     teachers: TeacherOption[];
+    gradingSchemes: GradingSchemeOption[];
+    weightProfiles: WeightProfileOption[];
 };
 
 export default function Create({
@@ -28,6 +31,8 @@ export default function Create({
     sections,
     subjects,
     teachers,
+    gradingSchemes,
+    weightProfiles,
 }: CreateProps) {
     return (
         <>
@@ -162,6 +167,64 @@ export default function Create({
                                     placeholder="e.g. Room 101"
                                 />
                                 <InputError message={errors.room} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="grading_scheme_id">
+                                    Grading scheme (optional)
+                                </Label>
+                                <select
+                                    id="grading_scheme_id"
+                                    name="grading_scheme_id"
+                                    defaultValue=""
+                                    className={selectClassName}
+                                >
+                                    <option value="">
+                                        Use the default grading scheme
+                                    </option>
+                                    {gradingSchemes.map((scheme) => (
+                                        <option
+                                            key={scheme.id}
+                                            value={scheme.id}
+                                        >
+                                            {scheme.name}
+                                            {scheme.is_default
+                                                ? ' (default)'
+                                                : ''}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError
+                                    message={errors.grading_scheme_id}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="weight_profile_id">
+                                    Weight profile (optional)
+                                </Label>
+                                <select
+                                    id="weight_profile_id"
+                                    name="weight_profile_id"
+                                    defaultValue=""
+                                    className={selectClassName}
+                                >
+                                    <option value="">
+                                        Use the subject's weight profile
+                                    </option>
+                                    {weightProfiles.map((profile) => (
+                                        <option
+                                            key={profile.id}
+                                            value={profile.id}
+                                        >
+                                            {profile.name} (
+                                            {profile.scheme_name})
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError
+                                    message={errors.weight_profile_id}
+                                />
                             </div>
 
                             <Button

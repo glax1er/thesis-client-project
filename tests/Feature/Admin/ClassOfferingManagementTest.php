@@ -2,12 +2,14 @@
 
 use App\Enums\UserRole;
 use App\Models\ClassOffering;
+use App\Models\GradingScheme;
 use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\Semester;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Models\WeightProfile;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function offeringAdmin(): User
@@ -250,4 +252,160 @@ it('rejects updating an offering into a duplicate semester + section + subject',
             'subject_id' => $other->subject_id,
         ])
         ->assertSessionHasErrors('subject_id');
+});
+
+it('shows grading scheme and weight profile options on the offering create and edit pages', function () {
+    $scheme = GradingScheme::factory()->create(['name' => 'K-12 Quarterly']);
+    $profile = WeightProfile::factory()->create([
+        'grading_scheme_id' => $scheme->id,
+        'name' => 'Standard',
+    ]);
+    $offering = ClassOffering::factory()->create();
+
+    $this->actingAs(offeringAdmin())
+        ->get(route('admin.class-offerings.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('gradingSchemes', 1)
+            ->where('gradingSchemes.0.name', 'K-12 Quarterly')
+            ->has('weightProfiles', 1)
+            ->where('weightProfiles.0.name', 'Standard')
+        );
+
+    $this->actingAs(offeringAdmin())
+        ->get(route('admin.class-offerings.edit', $offering))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('classOffering.grading_scheme_id', null)
+            ->where('classOffering.weight_profile_id', null)
+            ->has('gradingSchemes', 1)
+            ->has('weightProfiles', 1)
+        );
+});
+
+it('creates an offering with a grading scheme and a matching weight profile', function () {
+    $scheme = GradingScheme::factory()->create();
+    $profile = WeightProfile::factory()->create(['grading_scheme_id' => $scheme->id]);
+
+    $this->actingAs(offeringAdmin())
+        ->post(route('admin.class-offerings.store'), offeringPayload([
+            'grading_scheme_id' => $scheme->id,
+            'weight_profile_id' => $profile->id,
+        ]))
+        ->assertRedirect(route('admin.class-offerings.index'));
+
+    $offering = ClassOffering::firstOrFail();
+    expect($offering->grading_scheme_id)->toBe($scheme->id)
+        ->and($offering->weight_profile_id)->toBe($profile->id);
+});
+
+it('rejects a weight profile from a different scheme than the chosen grading scheme', function () {
+    $scheme = GradingScheme::factory()->create();
+    $otherProfile = WeightProfile::factory()->create();
+
+    $this->actingAs(offeringAdmin())
+        ->from(route('admin.class-offerings.create'))
+        ->post(route('admin.class-offerings.store'), offeringPayload([
+            'grading_scheme_id' => $scheme->id,
+            'weight_profile_id' => $otherProfile->id,
+        ]))
+        ->assertSessionHasErrors('weight_profile_id');
+});
+
+it('rejects a weight profile that does not match the default scheme when no scheme is chosen', function () {
+    GradingScheme::factory()->asDefault()->create();
+    $foreignProfile = WeightProfile::factory()->create();
+
+    $this->actingAs(offeringAdmin())
+        ->from(route('admin.class-offerings.create'))
+        ->post(route('admin.class-offerings.store'), offeringPayload([
+            'grading_scheme_id' => null,
+            'weight_profile_id' => $foreignProfile->id,
+        ]))
+        ->assertSessionHasErrors('weight_profile_id');
+});
+
+it('allows a weight profile matching the default scheme when no scheme is chosen', function () {
+    $default = GradingScheme::factory()->asDefault()->create();
+    $profile = WeightProfile::factory()->create(['grading_scheme_id' => $default->id]);
+
+    $this->actingAs(offeringAdmin())
+        ->post(route('admin.class-offerings.store'), offeringPayload([
+            'grading_scheme_id' => null,
+            'weight_profile_id' => $profile->id,
+        ]))
+        ->assertRedirect(route('admin.class-offerings.index'));
+});
+
+it('allows a weight profile with no scheme chosen and no default scheme configured', function () {
+    // ASSUMPTION (see docs/open-questions.md): with no effective scheme
+    // resolvable there is nothing to match the profile against yet.
+    $profile = WeightProfile::factory()->create();
+
+    $this->actingAs(offeringAdmin())
+        ->post(route('admin.class-offerings.store'), offeringPayload([
+            'grading_scheme_id' => null,
+            'weight_profile_id' => $profile->id,
+        ]))
+        ->assertRedirect(route('admin.class-offerings.index'));
+});
+
+it('rejects a nonexistent grading scheme or weight profile on an offering', function () {
+    $this->actingAs(offeringAdmin())
+        ->from(route('admin.class-offerings.create'))
+        ->post(route('admin.class-offerings.store'), offeringPayload(['grading_scheme_id' => 999999]))
+        ->assertSessionHasErrors('grading_scheme_id');
+
+    $this->actingAs(offeringAdmin())
+        ->from(route('admin.class-offerings.create'))
+        ->post(route('admin.class-offerings.store'), offeringPayload(['weight_profile_id' => 999999]))
+        ->assertSessionHasErrors('weight_profile_id');
+});
+
+it('updates an offering grading links, including clearing them', function () {
+    $offering = ClassOffering::factory()->create();
+    $scheme = GradingScheme::factory()->create();
+    $profile = WeightProfile::factory()->create(['grading_scheme_id' => $scheme->id]);
+
+    $payload = [
+        'semester_id' => $offering->semester_id,
+        'section_id' => $offering->section_id,
+        'subject_id' => $offering->subject_id,
+        'teacher_id' => $offering->teacher_id,
+        'room' => $offering->room,
+        'grading_scheme_id' => $scheme->id,
+        'weight_profile_id' => $profile->id,
+    ];
+
+    $this->actingAs(offeringAdmin())
+        ->patch(route('admin.class-offerings.update', $offering), $payload)
+        ->assertRedirect(route('admin.class-offerings.index'));
+
+    expect($offering->fresh()->grading_scheme_id)->toBe($scheme->id)
+        ->and($offering->fresh()->weight_profile_id)->toBe($profile->id);
+
+    $payload['grading_scheme_id'] = null;
+    $payload['weight_profile_id'] = null;
+
+    $this->actingAs(offeringAdmin())
+        ->patch(route('admin.class-offerings.update', $offering), $payload)
+        ->assertRedirect(route('admin.class-offerings.index'));
+
+    expect($offering->fresh()->grading_scheme_id)->toBeNull()
+        ->and($offering->fresh()->weight_profile_id)->toBeNull();
+});
+
+it('rejects an offering update whose weight profile does not match the chosen scheme', function () {
+    $offering = ClassOffering::factory()->create();
+    $scheme = GradingScheme::factory()->create();
+    $foreignProfile = WeightProfile::factory()->create();
+
+    $this->actingAs(offeringAdmin())
+        ->from(route('admin.class-offerings.edit', $offering))
+        ->patch(route('admin.class-offerings.update', $offering), [
+            'semester_id' => $offering->semester_id,
+            'section_id' => $offering->section_id,
+            'subject_id' => $offering->subject_id,
+            'grading_scheme_id' => $scheme->id,
+            'weight_profile_id' => $foreignProfile->id,
+        ])
+        ->assertSessionHasErrors('weight_profile_id');
 });

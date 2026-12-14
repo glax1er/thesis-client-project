@@ -29,3 +29,6 @@ Client/developer decisions — changing one means editing this file first, then 
 
 9. **Things the database cannot enforce are validated in PHP: score ≤ max, enrollment belongs to the class, period belongs to the class's scheme, weights total 100, nothing editable after approval.**
    Because cross-table coherence cannot be expressed as a simple FK/unique; validating in the service layer (in one transaction, before writing) keeps the same guarantees where the database cannot.
+
+10. **Grading rule records are never deleted from the admin UI, and rule sets are saved complete: at most one default grading scheme; a weight profile's items always total 100.**
+    Because grading history must stay interpretable — a past grade's scheme and weights must still resolve — so correcting a rule means editing or unlinking it, never removing it (mirrors decision 3 for people). A single default makes "which scheme applies?" unambiguous when a class names none, and saving a profile's items as one complete set (decision 9) keeps its weights coherent at every moment instead of half-edited.

@@ -3,6 +3,7 @@ import {
     Book,
     BookOpen,
     Briefcase,
+    CalendarClock,
     CalendarDays,
     CalendarRange,
     FolderGit2,
@@ -10,7 +11,10 @@ import {
     Layers,
     LayoutGrid,
     ListChecks,
+    Percent,
     Presentation,
+    Scale,
+    Shapes,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -29,6 +33,9 @@ import {
 import { dashboard } from '@/routes';
 import { index as classOfferingsIndex } from '@/routes/admin/class-offerings';
 import { index as enrollmentsIndex } from '@/routes/admin/enrollments';
+import { index as gradeComponentsIndex } from '@/routes/admin/grade-components';
+import { index as gradingPeriodsIndex } from '@/routes/admin/grading-periods';
+import { index as gradingSchemesIndex } from '@/routes/admin/grading-schemes';
 import { index as guardiansIndex } from '@/routes/admin/guardians';
 import { index as schoolYearsIndex } from '@/routes/admin/school-years';
 import { index as sectionsIndex } from '@/routes/admin/sections';
@@ -36,6 +43,7 @@ import { index as semestersIndex } from '@/routes/admin/semesters';
 import { index as studentsIndex } from '@/routes/admin/students';
 import { index as subjectsIndex } from '@/routes/admin/subjects';
 import { index as teachersIndex } from '@/routes/admin/teachers';
+import { index as weightProfilesIndex } from '@/routes/admin/weight-profiles';
 import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -110,6 +118,26 @@ export function AppSidebar() {
                       title: 'Enrollments',
                       href: enrollmentsIndex(),
                       icon: ListChecks,
+                  },
+                  {
+                      title: 'Grading Schemes',
+                      href: gradingSchemesIndex(),
+                      icon: Scale,
+                  },
+                  {
+                      title: 'Grading Periods',
+                      href: gradingPeriodsIndex(),
+                      icon: CalendarClock,
+                  },
+                  {
+                      title: 'Grade Components',
+                      href: gradeComponentsIndex(),
+                      icon: Shapes,
+                  },
+                  {
+                      title: 'Weight Profiles',
+                      href: weightProfilesIndex(),
+                      icon: Percent,
                   },
               ]
             : mainNavItems;

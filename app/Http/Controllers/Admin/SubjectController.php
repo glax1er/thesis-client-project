@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Concerns\GradingOptions;
 use App\Concerns\ListSearch;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSubjectRequest;
@@ -16,7 +17,7 @@ use Inertia\Response;
 
 class SubjectController extends Controller
 {
-    use ListSearch;
+    use GradingOptions, ListSearch;
 
     public function index(Request $request): Response
     {
@@ -26,7 +27,7 @@ class SubjectController extends Controller
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $subjects = Subject::query()
-            ->select(['id', 'code', 'title', 'is_active'])
+            ->select(['id', 'code', 'title', 'is_active', 'weight_profile_id'])
             ->when($pattern !== null, function (Builder $query) use ($pattern) {
                 $query->where(function (Builder $query) use ($pattern) {
                     $query->where('code', 'like', $pattern)
@@ -41,6 +42,7 @@ class SubjectController extends Controller
                 'code' => $subject->code,
                 'title' => $subject->title,
                 'is_active' => $subject->is_active,
+                'weight_profile_id' => $subject->weight_profile_id,
             ]);
 
         return Inertia::render('admin/subjects/index', [
@@ -53,13 +55,16 @@ class SubjectController extends Controller
     {
         Gate::authorize('create', Subject::class);
 
-        return Inertia::render('admin/subjects/create');
+        return Inertia::render('admin/subjects/create', [
+            'weightProfiles' => $this->weightProfileOptions(),
+        ]);
     }
 
     public function store(StoreSubjectRequest $request): RedirectResponse
     {
         $data = $request->validated();
         $data['is_active'] = true;
+        $data['weight_profile_id'] = $data['weight_profile_id'] ?? null;
 
         Subject::create($data);
 
@@ -78,13 +83,18 @@ class SubjectController extends Controller
                 'code' => $subject->code,
                 'title' => $subject->title,
                 'is_active' => $subject->is_active,
+                'weight_profile_id' => $subject->weight_profile_id,
             ],
+            'weightProfiles' => $this->weightProfileOptions(),
         ]);
     }
 
     public function update(UpdateSubjectRequest $request, Subject $subject): RedirectResponse
     {
-        $subject->update($request->validated());
+        $data = $request->validated();
+        $data['weight_profile_id'] = $data['weight_profile_id'] ?? null;
+
+        $subject->update($data);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Subject updated.')]);
 
