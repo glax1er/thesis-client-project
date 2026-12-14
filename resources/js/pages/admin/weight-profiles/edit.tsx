@@ -20,12 +20,18 @@ type EditProps = {
     weightProfile: WeightProfileForm;
     schemes: GradingSchemeOption[];
     components: GradeComponentOption[];
+    locked: boolean;
+    offeringsCount: number;
+    postedGradesCount: number;
 };
 
 export default function Edit({
     weightProfile,
     schemes,
     components,
+    locked,
+    offeringsCount,
+    postedGradesCount,
 }: EditProps) {
     const [schemeId, setSchemeId] = useState(
         String(weightProfile.grading_scheme_id),
@@ -60,6 +66,38 @@ export default function Edit({
             <div className="space-y-10 p-4">
                 <Heading title={weightProfile.name} />
 
+                {locked && (
+                    <section className="max-w-xl space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
+                        <Heading
+                            variant="small"
+                            title="This profile is locked"
+                        />
+                        <p className="text-sm text-muted-foreground">
+                            {offeringsCount} class
+                            {offeringsCount === 1 ? '' : 'es'} use this profile
+                            and {postedGradesCount} posted grade
+                            {postedGradesCount === 1 ? '' : 's'} were computed
+                            with it, so its weights can no longer be changed.
+                            You can still rename it — or copy it and adjust the
+                            copy for future classes.
+                        </p>
+                        <Form
+                            {...WeightProfileController.copy.form(
+                                weightProfile,
+                            )}
+                        >
+                            {({ processing }) => (
+                                <Button
+                                    disabled={processing}
+                                    data-test="copy-weight-profile-button"
+                                >
+                                    Copy as new profile
+                                </Button>
+                            )}
+                        </Form>
+                    </section>
+                )}
+
                 <section className="space-y-6">
                     <Heading variant="small" title="Profile details" />
                     <Form
@@ -76,6 +114,7 @@ export default function Edit({
                                         id="grading_scheme_id"
                                         name="grading_scheme_id"
                                         required
+                                        disabled={locked}
                                         value={schemeId}
                                         onChange={(event) =>
                                             setSchemeId(event.target.value)
@@ -129,6 +168,7 @@ export default function Edit({
                                                             type="hidden"
                                                             name={`items[${rowIndex}][grade_component_id]`}
                                                             value={component.id}
+                                                            disabled={locked}
                                                         />
                                                         <Label
                                                             htmlFor={`weight-${component.id}`}
@@ -143,6 +183,7 @@ export default function Edit({
                                                             step="0.01"
                                                             min={0}
                                                             max={100}
+                                                            disabled={locked}
                                                             placeholder="Leave blank to exclude"
                                                             value={
                                                                 weights[

@@ -105,12 +105,26 @@ class WeightProfileController extends Controller
             ],
             'schemes' => $this->gradingSchemeOptions(),
             'components' => $this->gradeComponentOptions(),
+            // Decision 13 lock state for the read-only weights UI.
+            'locked' => $weightProfile->isLocked(),
+            'offeringsCount' => $weightProfile->offeringCount(),
+            'postedGradesCount' => $weightProfile->postedGradeCount(),
         ]);
     }
 
     public function update(UpdateWeightProfileRequest $request, WeightProfile $weightProfile): RedirectResponse
     {
         $data = $request->validated();
+
+        // Locked profiles (decision 13): the request has already
+        // rejected scheme/weight changes; only the name may move.
+        if ($weightProfile->isLocked()) {
+            $weightProfile->update(['name' => $data['name']]);
+
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Weight profile updated.')]);
+
+            return to_route('admin.weight-profiles.index');
+        }
 
         DB::transaction(function () use ($data, $weightProfile) {
             $weightProfile->update([
@@ -126,6 +140,47 @@ class WeightProfileController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Weight profile updated.')]);
 
         return to_route('admin.weight-profiles.index');
+    }
+
+    /**
+     * Copy a profile (the way out of a decision-13 lock): the copy
+     * lands in the same scheme with the same items and stays
+     * editable, because no posted grade resolves to it yet.
+     */
+    public function copy(WeightProfile $weightProfile): RedirectResponse
+    {
+        Gate::authorize('create', WeightProfile::class);
+
+        $copy = DB::transaction(function () use ($weightProfile) {
+            $name = $weightProfile->name.' (copy)';
+            $suffix = 2;
+
+            while (WeightProfile::query()
+                ->where('grading_scheme_id', $weightProfile->grading_scheme_id)
+                ->where('name', $name)
+                ->exists()) {
+                $name = $weightProfile->name.' (copy '.$suffix++.')';
+            }
+
+            $copy = WeightProfile::create([
+                'grading_scheme_id' => $weightProfile->grading_scheme_id,
+                'name' => $name,
+            ]);
+
+            $items = [];
+
+            foreach ($weightProfile->components as $component) {
+                $items[$component->id] = ['weight' => $component->pivot->weight];
+            }
+
+            $copy->components()->sync($items);
+
+            return $copy;
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Weight profile copied.')]);
+
+        return to_route('admin.weight-profiles.edit', $copy);
     }
 
     /**

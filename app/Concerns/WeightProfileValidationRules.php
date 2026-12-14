@@ -25,6 +25,26 @@ trait WeightProfileValidationRules
      */
     protected function weightProfileRules(?WeightProfile $weightProfile = null): array
     {
+        // Decision 13: a locked profile (posted grades use it) may
+        // only be renamed. Scheme and items stay optional here so a
+        // rename-only submit passes; withValidator() below rejects
+        // any submitted scheme/weight change on a locked profile.
+        if ($weightProfile !== null && $weightProfile->isLocked()) {
+            return [
+                'grading_scheme_id' => ['nullable', 'integer', 'exists:grading_schemes,id'],
+                'name' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::unique(WeightProfile::class, 'name')->ignore($weightProfile->id)
+                        ->where('grading_scheme_id', $this->input('grading_scheme_id') ?? $weightProfile->grading_scheme_id),
+                ],
+                'items' => ['nullable', 'array'],
+                'items.*.grade_component_id' => ['nullable', 'integer', 'exists:grade_components,id'],
+                'items.*.weight' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:100'],
+            ];
+        }
+
         return [
             'grading_scheme_id' => ['required', 'integer', 'exists:grading_schemes,id'],
             'name' => [
@@ -43,6 +63,35 @@ trait WeightProfileValidationRules
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            // Locked profiles (decision 13): reject any scheme or
+            // weight change; renames pass through. This is the actual
+            // enforcement — the read-only form is only a courtesy.
+            $profile = $this->route('weightProfile');
+
+            if ($profile instanceof WeightProfile && $profile->isLocked()) {
+                $data = $validator->getData();
+
+                if (isset($data['grading_scheme_id'])
+                    && (int) $data['grading_scheme_id'] !== (int) $profile->grading_scheme_id) {
+                    $validator->errors()->add(
+                        'grading_scheme_id',
+                        'This profile is locked because posted grades use it. Copy it to change its scheme or weights.'
+                    );
+                }
+
+                if (isset($data['items']) && is_array($data['items'])
+                    && $this->normalizedWeights($data['items']) !== $this->normalizedWeights($profile->components->map(fn ($c) => [
+                        'grade_component_id' => $c->id,
+                        'weight' => $c->pivot->weight,
+                    ])->all())) {
+                    $validator->errors()->add(
+                        'items',
+                        'This profile is locked because posted grades use it. Copy it to change its scheme or weights.'
+                    );
+                }
+
+                return;
+            }
             // getData(), not validated(): validated() throws when the
             // basic rules already failed, and this callback must still
             // run (and no-op) in that case.
@@ -123,5 +172,27 @@ trait WeightProfileValidationRules
                 $validator->errors()->add('items', 'The weights must total 100.');
             }
         });
+    }
+
+    /**
+     * Weighted rows as a sorted component-id => weight map, for
+     * equality comparison against the stored pivot rows (lock check).
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<int, string>
+     */
+    private function normalizedWeights(array $items): array
+    {
+        $weights = [];
+
+        foreach ($items as $item) {
+            if (is_array($item) && ($item['weight'] ?? null) !== null && is_numeric($item['weight'])) {
+                $weights[(int) $item['grade_component_id']] = bcadd((string) $item['weight'], '0', 2);
+            }
+        }
+
+        ksort($weights);
+
+        return $weights;
     }
 }

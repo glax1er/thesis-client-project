@@ -156,6 +156,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('weight-profiles', [WeightProfileController::class, 'store'])->name('weight-profiles.store');
     Route::get('weight-profiles/{weightProfile}/edit', [WeightProfileController::class, 'edit'])->name('weight-profiles.edit');
     Route::patch('weight-profiles/{weightProfile}', [WeightProfileController::class, 'update'])->name('weight-profiles.update');
+    // Copy a (possibly locked) profile into an editable one (decision 13).
+    Route::post('weight-profiles/{weightProfile}/copy', [WeightProfileController::class, 'copy'])->name('weight-profiles.copy');
 
     // Grading rulebook screens (Step D5), one per scheme. Each has a
     // landing route that opens on the default scheme.
