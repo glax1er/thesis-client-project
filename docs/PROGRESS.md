@@ -1,7 +1,16 @@
 # SPMS Progress
 
-_Last updated: 2026-12-14 — Phase 2a (grading schemes, nested periods, grade components, weight profiles + subject/offering grading links) implemented and committed (see git log for hash).
-Next: Phase 2b — grade scale rows, status rules (+ actions), intervention types, idempotent seeders (default K-12 + college example). STOP here until "continue"._
+_Last updated: 2026-12-14 — Scope revised by client: SHS only, DO 015 s. 2026 grading basis (decisions 11–14). Steps A–D agreed; Step A (docs) done.
+Next: Step B — Sections: strand column + Grade 11/Grade 12 year levels._
+
+## Revision (2026-12-14): Steps A–D — SHS rulebook
+
+The client revised the scope (decisions 11–14): Senior High only, DepEd Order 015 s. 2026. The old Phase 2b plan below is superseded by Step D. Work proceeds in four committed steps:
+
+- [x] Step A — Docs: decisions 11–14 recorded (decision 6 superseded in part by 12); "college vs K-12" and "grade level" marked answered (SHS only); seven new open questions (year-long vs semester subjects, SHS descriptors, DO 8 fallback weights, Annex D verification, color cut-offs, zero-based rounding, final grade visibility).
+- [ ] Step B — Sections: `strand` column; year level constrained to Grade 11 / Grade 12 (legacy values may stay unchanged on edit); form/list/search updated.
+- [ ] Step C — Admin navigation: sidebar consolidated to Dashboard / People / School Setup / Classes / Grading Rules with a reusable tab layout; all existing routes kept.
+- [ ] Step D — Grading rulebook: transmutation/descriptor scale rows, `uses_transmutation`, `period_grades.initial_grade`, calculator rewrite (transmuted term grade), SHS seeder + generated adjusted transmutation table, Grade Scale / Status Colors / Interventions screens, weight-profile lock (decision 13).
 
 ## Where we are
 
@@ -33,7 +42,7 @@ Missing: all domain controllers/pages (admin CRUD, faculty worksheets, portals, 
 - [ ] Phase 2 — Admin rule settings + idempotent seeders (default K-12 + college example)
     - [x] Phase 2a — Grading schemes, nested periods, grade components, weight profiles (2026-12-14): same pattern (admin-only policies + Form Requests, search + 15/page, `create` before `{param}` routes, sidebar entries, factories for all four). Schemes: unique name, passing grade 0–100, decimal places 0–4, single `is_default` (marking default clears the others in one transaction; having none is allowed, mirroring school years). Periods: optional parent in the same scheme; self/descendant parents rejected (no cycles); `final_weight` optional 0–100 with NO sibling-total rule yet (ASSUMPTION — revisit at Phase 3 aggregation); index indents children by depth. Components: code unique within scheme, max 10 chars. Weight profiles: items saved as a complete set — blank rows excluded, components must belong to the profile's scheme, no duplicate components, weights > 0 with at most 2 decimals totaling exactly 100.00 (bcmath); the form shows a live running total and disables submit until it hits 100. Links: optional `weight_profile_id` on the subject forms; optional `grading_scheme_id` + `weight_profile_id` on class-offering forms (blank scheme = default scheme, blank profile = subject's profile), validated so a chosen profile belongs to the effective scheme (allowed when no scheme resolves — ASSUMPTION). No delete actions on any rule record (decision 10). ASSUMPTIONS in `docs/open-questions.md`.
     - Verified: `php artisan test` 265 passed; `npm run types:check` clean; `npm run build` OK; Pint + vp fmt clean on changed files.
-    - [ ] Phase 2b — Grade scale rows, status rules (+ actions), intervention types; idempotent seeders (default K-12 + college example)
+    - [ ] ~~Phase 2b — Grade scale rows, status rules (+ actions), intervention types; idempotent seeders (default K-12 + college example)~~ — superseded 2026-12-14 by the Steps A–D rulebook above (decisions 11–12); executed as Step D.
 - [ ] Phase 3 — Faculty class record / period worksheet / POST / print summary
 - [ ] Phase 4 — Intervention column + per-class status overrides
 - [ ] Phase 5 — Notifications (in-app + SMS log driver, templates, week-5 check)
