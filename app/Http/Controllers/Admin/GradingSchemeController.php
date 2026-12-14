@@ -29,8 +29,7 @@ class GradingSchemeController extends Controller
     {
         Gate::authorize('viewAny', GradingScheme::class);
 
-        $scheme = GradingScheme::query()->where('is_default', true)->first()
-            ?? GradingScheme::query()->orderBy('name')->first();
+        $scheme = GradingScheme::defaultOrFirst();
 
         return $scheme
             ? to_route('admin.grading-schemes.edit', $scheme)

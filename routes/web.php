@@ -3,12 +3,15 @@
 use App\Http\Controllers\Admin\ClassOfferingController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\GradeComponentController;
+use App\Http\Controllers\Admin\GradeScaleController;
 use App\Http\Controllers\Admin\GradingPeriodController;
 use App\Http\Controllers\Admin\GradingSchemeController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\InterventionController;
 use App\Http\Controllers\Admin\SchoolYearController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StatusRuleController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
@@ -153,6 +156,27 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('weight-profiles', [WeightProfileController::class, 'store'])->name('weight-profiles.store');
     Route::get('weight-profiles/{weightProfile}/edit', [WeightProfileController::class, 'edit'])->name('weight-profiles.edit');
     Route::patch('weight-profiles/{weightProfile}', [WeightProfileController::class, 'update'])->name('weight-profiles.update');
+
+    // Grading rulebook screens (Step D5), one per scheme. Each has a
+    // landing route that opens on the default scheme.
+    // Grade scale: transmutation + descriptor rows and the scheme's
+    // uses_transmutation switch, edited in place (no row deletes).
+    Route::get('grade-scale', [GradeScaleController::class, 'landing'])->name('grade-scale');
+    Route::get('grade-scale/{gradingScheme}', [GradeScaleController::class, 'edit'])->name('grade-scale.edit');
+    Route::patch('grade-scale/{gradingScheme}', [GradeScaleController::class, 'update'])->name('grade-scale.update');
+
+    // Status colors: the whole Green/Yellow/Red set per scheme.
+    Route::get('status-colors', [StatusRuleController::class, 'landing'])->name('status-colors');
+    Route::get('status-colors/{gradingScheme}', [StatusRuleController::class, 'edit'])->name('status-colors.edit');
+    Route::patch('status-colors/{gradingScheme}', [StatusRuleController::class, 'update'])->name('status-colors.update');
+
+    // Interventions: global types (create/edit/deactivate) plus
+    // per-color suggestions scoped to the scheme screen.
+    Route::get('interventions', [InterventionController::class, 'landing'])->name('interventions');
+    Route::post('interventions', [InterventionController::class, 'store'])->name('interventions.store');
+    Route::get('interventions/{gradingScheme}', [InterventionController::class, 'edit'])->name('interventions.edit');
+    Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
+    Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

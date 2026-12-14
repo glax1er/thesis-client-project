@@ -81,6 +81,54 @@ export type WeightProfileForm = {
     items: WeightProfileItem[];
 };
 
+export type RulebookSchemeSummary = {
+    id: number;
+    name: string;
+    is_default: boolean;
+};
+
+export type GradeScaleSchemeForm = RulebookSchemeSummary & {
+    uses_transmutation: boolean;
+    passing_grade: string;
+};
+
+export type TransmutationRowForm = {
+    id: number;
+    min_score: string;
+    numeric_equivalent: string | null;
+};
+
+export type DescriptorRowForm = {
+    id: number;
+    min_score: string;
+    descriptive_equivalent: string | null;
+};
+
+export type StatusRuleForm = {
+    color: string;
+    label: string;
+    min_score: string | null;
+};
+
+export type InterventionTypeSummary = {
+    id: number;
+    name: string;
+    description: string | null;
+    is_active: boolean;
+};
+
+export type InterventionTypeOption = {
+    id: number;
+    name: string;
+};
+
+export type InterventionStatusRule = {
+    id: number;
+    color: string;
+    label: string;
+    suggestion_ids: number[];
+};
+
 export type WeightProfileItem = {
     grade_component_id: number;
     weight: string | null;

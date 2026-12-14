@@ -55,4 +55,11 @@ class GradingScheme extends Model
     {
         return $this->hasMany(StatusRule::class);
     }
+
+    /** The scheme the settings screens open on: the default, else the first by name. */
+    public static function defaultOrFirst(): ?static
+    {
+        return static::query()->where('is_default', true)->first()
+            ?? static::query()->orderBy('name')->first();
+    }
 }

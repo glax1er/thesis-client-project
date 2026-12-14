@@ -1,4 +1,7 @@
+import { landing as gradeScaleLanding } from '@/actions/App/Http/Controllers/Admin/GradeScaleController';
 import { current as gradingRulesLanding } from '@/actions/App/Http/Controllers/Admin/GradingSchemeController';
+import { landing as interventionsLanding } from '@/actions/App/Http/Controllers/Admin/InterventionController';
+import { landing as statusColorsLanding } from '@/actions/App/Http/Controllers/Admin/StatusRuleController';
 import { index as classOfferingsIndex } from '@/routes/admin/class-offerings';
 import { index as enrollmentsIndex } from '@/routes/admin/enrollments';
 import { index as gradeComponentsIndex } from '@/routes/admin/grade-components';
@@ -73,6 +76,21 @@ export const adminNavGroups: AdminNavGroup[] = [
             { title: 'Periods', href: gradingPeriodsIndex().url },
             { title: 'Components', href: gradeComponentsIndex().url },
             { title: 'Weight Profiles', href: weightProfilesIndex().url },
+            {
+                title: 'Grade Scale',
+                href: gradeScaleLanding().url,
+                activeHrefs: [gradeScaleLanding().url],
+            },
+            {
+                title: 'Status Colors',
+                href: statusColorsLanding().url,
+                activeHrefs: [statusColorsLanding().url],
+            },
+            {
+                title: 'Interventions',
+                href: interventionsLanding().url,
+                activeHrefs: [interventionsLanding().url],
+            },
         ],
     },
 ];

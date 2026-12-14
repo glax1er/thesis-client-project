@@ -2,6 +2,7 @@ import { Form, Head, router } from '@inertiajs/react';
 import GradingSchemeController from '@/actions/App/Http/Controllers/Admin/GradingSchemeController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import SchemeSwitcher from '@/components/scheme-switcher';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,9 +13,6 @@ import type {
     GradingSchemeOption,
     GradingSchemeSummary,
 } from '@/types/grading';
-
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
 
 type EditProps = {
     gradingScheme: GradingSchemeSummary;
@@ -36,36 +34,11 @@ export default function Edit({ gradingScheme, schemes }: EditProps) {
                     <Heading variant="small" title="Scheme details" />
 
                     {/* Only shown when more than one scheme exists (Step C). */}
-                    {schemes.length > 1 && (
-                        <div className="grid max-w-xl gap-2">
-                            <Label htmlFor="switch_scheme">
-                                Switch grading scheme
-                            </Label>
-                            <select
-                                id="switch_scheme"
-                                value={gradingScheme.id}
-                                onChange={(event) => {
-                                    const next = schemes.find(
-                                        (scheme) =>
-                                            scheme.id ===
-                                            Number(event.target.value),
-                                    );
-
-                                    if (next) {
-                                        router.visit(edit(next).url);
-                                    }
-                                }}
-                                className={selectClassName}
-                            >
-                                {schemes.map((scheme) => (
-                                    <option key={scheme.id} value={scheme.id}>
-                                        {scheme.name}
-                                        {scheme.is_default ? ' (default)' : ''}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
+                    <SchemeSwitcher
+                        schemes={schemes}
+                        currentSchemeId={gradingScheme.id}
+                        onSwitch={(scheme) => router.visit(edit(scheme).url)}
+                    />
 
                     <Form
                         {...GradingSchemeController.update.form(gradingScheme)}
