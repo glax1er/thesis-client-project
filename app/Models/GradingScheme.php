@@ -12,11 +12,11 @@ class GradingScheme extends Model
     /** @use HasFactory<GradingSchemeFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'passing_grade', 'decimal_places', 'is_default'];
+    protected $fillable = ['name', 'passing_grade', 'decimal_places', 'is_default', 'uses_transmutation'];
 
     protected function casts(): array
     {
-        return ['passing_grade' => 'decimal:2', 'is_default' => 'boolean'];
+        return ['passing_grade' => 'decimal:2', 'is_default' => 'boolean', 'uses_transmutation' => 'boolean'];
     }
 
     public function periods(): HasMany
@@ -37,6 +37,18 @@ class GradingScheme extends Model
     public function scaleRows(): HasMany
     {
         return $this->hasMany(GradeScaleRow::class);
+    }
+
+    /** Initial-grade -> transmuted-grade bands (decision 12). */
+    public function transmutationRows(): HasMany
+    {
+        return $this->hasMany(GradeScaleRow::class)->where('type', GradeScaleRow::TYPE_TRANSMUTATION);
+    }
+
+    /** Transmuted-grade -> descriptor label bands (decision 12). */
+    public function descriptorRows(): HasMany
+    {
+        return $this->hasMany(GradeScaleRow::class)->where('type', GradeScaleRow::TYPE_DESCRIPTOR);
     }
 
     public function statusRules(): HasMany
