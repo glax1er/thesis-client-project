@@ -29,6 +29,8 @@ trait WeightProfileValidationRules
         // only be renamed. Scheme and items stay optional here so a
         // rename-only submit passes; withValidator() below rejects
         // any submitted scheme/weight change on a locked profile.
+        // ASSUMPTION: renaming a locked profile is allowed (only its
+        // scheme and weights are frozen) — docs/open-questions.md.
         if ($weightProfile !== null && $weightProfile->isLocked()) {
             return [
                 'grading_scheme_id' => ['nullable', 'integer', 'exists:grading_schemes,id'],

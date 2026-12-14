@@ -148,7 +148,13 @@ Format per question:
 ## Rounding of the zero-based term grade (from SY 2027-28, no transmutation)?
 
 - **Why it matters:** Without transmutation, how the initial percentage becomes the term grade (whole number? decimals?) is unspecified in the sources read so far.
-- **Assumed for now:** Nearest whole number, half up (bcmath). Code: `GradeCalculator` (Step D).
+- **Assumed for now:** Nearest whole number, half up (bcmath). If transmutation is on but a scheme has no transmutation rows, the calculator falls back to the same zero-based rounding instead of failing the computation. Code: `GradeCalculator::termGrade()` (Step D).
+- **Decided:**
+
+## Locked weight profile: may it still be renamed?
+
+- **Why it matters:** Decision 13 freezes a profile once posted grades use it and D6 makes its weights read-only; whether the name (a label, not a rule) may still change is unspecified.
+- **Assumed for now:** Yes — scheme and weights are frozen, the name stays editable; everything else about a locked profile is rejected in the Form Request, not just hidden in the UI. Code: `app/Concerns/WeightProfileValidationRules.php`.
 - **Decided:**
 
 ## Is the final grade (average of the three term grades) shown to parents?
