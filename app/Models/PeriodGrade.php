@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PeriodGrade extends Model
 {
     protected $fillable = [
-        'class_period_id', 'enrollment_id', 'total_grade', 'numeric_equivalent',
+        'class_period_id', 'enrollment_id', 'total_grade', 'initial_grade', 'numeric_equivalent',
         'descriptive_equivalent', 'status_color', 'status_label', 'breakdown',
         'computed_at', 'is_posted', 'posted_at', 'posted_by',
     ];
@@ -18,6 +18,7 @@ class PeriodGrade extends Model
     {
         return [
             'total_grade' => 'decimal:2',
+            'initial_grade' => 'decimal:2',
             'numeric_equivalent' => 'decimal:2',
             'breakdown' => 'array',
             'computed_at' => 'datetime',
@@ -26,8 +27,23 @@ class PeriodGrade extends Model
         ];
     }
 
-    public function classPeriod(): BelongsTo { return $this->belongsTo(ClassPeriod::class); }
-    public function enrollment(): BelongsTo { return $this->belongsTo(Enrollment::class); }
-    public function poster(): BelongsTo { return $this->belongsTo(User::class, 'posted_by'); }
-    public function interventions(): HasMany { return $this->hasMany(StudentIntervention::class); }
+    public function classPeriod(): BelongsTo
+    {
+        return $this->belongsTo(ClassPeriod::class);
+    }
+
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
+    }
+
+    public function poster(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'posted_by');
+    }
+
+    public function interventions(): HasMany
+    {
+        return $this->hasMany(StudentIntervention::class);
+    }
 }

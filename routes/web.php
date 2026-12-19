@@ -2,13 +2,20 @@
 
 use App\Http\Controllers\Admin\ClassOfferingController;
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\GradeComponentController;
+use App\Http\Controllers\Admin\GradeScaleController;
+use App\Http\Controllers\Admin\GradingPeriodController;
+use App\Http\Controllers\Admin\GradingSchemeController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\InterventionController;
 use App\Http\Controllers\Admin\SchoolYearController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StatusRuleController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\WeightProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -95,7 +102,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Class offerings: a subject taught to a section in a semester.
     // "create" before "{classOffering}" routes. No delete (history FKs
-    // restrict it); grading-scheme/weight-profile links arrive in Phase 2.
+    // restrict it); optional grading-scheme/weight-profile links
+    // override the subject/default resolution (Phase 2a).
     Route::get('class-offerings', [ClassOfferingController::class, 'index'])->name('class-offerings.index');
     Route::get('class-offerings/create', [ClassOfferingController::class, 'create'])->name('class-offerings.create');
     Route::post('class-offerings', [ClassOfferingController::class, 'store'])->name('class-offerings.store');
@@ -109,6 +117,68 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
     Route::get('enrollments/{enrollment}/edit', [EnrollmentController::class, 'edit'])->name('enrollments.edit');
     Route::patch('enrollments/{enrollment}', [EnrollmentController::class, 'update'])->name('enrollments.update');
+
+    // Grading rule settings (Phase 2a). Same pattern as the master
+    // data above; "create" before "{param}" routes. No delete actions:
+    // the FKs restrict deletion while anything references these rows,
+    // and rule records are kept for history (see docs/decisions.md).
+
+    // Grading Rules landing: opens on the default scheme (Step C
+    // navigation). Registered before the scheme routes for clarity;
+    // the URIs do not overlap.
+    Route::get('grading-rules', [GradingSchemeController::class, 'current'])->name('grading-rules');
+
+    // Grading schemes: a named rule set (passing grade, decimal
+    // places, and the single default scheme).
+    Route::get('grading-schemes', [GradingSchemeController::class, 'index'])->name('grading-schemes.index');
+    Route::get('grading-schemes/create', [GradingSchemeController::class, 'create'])->name('grading-schemes.create');
+    Route::post('grading-schemes', [GradingSchemeController::class, 'store'])->name('grading-schemes.store');
+    Route::get('grading-schemes/{gradingScheme}/edit', [GradingSchemeController::class, 'edit'])->name('grading-schemes.edit');
+    Route::patch('grading-schemes/{gradingScheme}', [GradingSchemeController::class, 'update'])->name('grading-schemes.update');
+
+    // Grading periods: nested (parent_id) periods within a scheme.
+    Route::get('grading-periods', [GradingPeriodController::class, 'index'])->name('grading-periods.index');
+    Route::get('grading-periods/create', [GradingPeriodController::class, 'create'])->name('grading-periods.create');
+    Route::post('grading-periods', [GradingPeriodController::class, 'store'])->name('grading-periods.store');
+    Route::get('grading-periods/{gradingPeriod}/edit', [GradingPeriodController::class, 'edit'])->name('grading-periods.edit');
+    Route::patch('grading-periods/{gradingPeriod}', [GradingPeriodController::class, 'update'])->name('grading-periods.update');
+
+    // Grade components: the weighted parts of a scheme (e.g. Written Work).
+    Route::get('grade-components', [GradeComponentController::class, 'index'])->name('grade-components.index');
+    Route::get('grade-components/create', [GradeComponentController::class, 'create'])->name('grade-components.create');
+    Route::post('grade-components', [GradeComponentController::class, 'store'])->name('grade-components.store');
+    Route::get('grade-components/{gradeComponent}/edit', [GradeComponentController::class, 'edit'])->name('grade-components.edit');
+    Route::patch('grade-components/{gradeComponent}', [GradeComponentController::class, 'update'])->name('grade-components.update');
+
+    // Weight profiles: per-scheme component weights totaling 100.
+    Route::get('weight-profiles', [WeightProfileController::class, 'index'])->name('weight-profiles.index');
+    Route::get('weight-profiles/create', [WeightProfileController::class, 'create'])->name('weight-profiles.create');
+    Route::post('weight-profiles', [WeightProfileController::class, 'store'])->name('weight-profiles.store');
+    Route::get('weight-profiles/{weightProfile}/edit', [WeightProfileController::class, 'edit'])->name('weight-profiles.edit');
+    Route::patch('weight-profiles/{weightProfile}', [WeightProfileController::class, 'update'])->name('weight-profiles.update');
+    // Copy a (possibly locked) profile into an editable one (decision 13).
+    Route::post('weight-profiles/{weightProfile}/copy', [WeightProfileController::class, 'copy'])->name('weight-profiles.copy');
+
+    // Grading rulebook screens (Step D5), one per scheme. Each has a
+    // landing route that opens on the default scheme.
+    // Grade scale: transmutation + descriptor rows and the scheme's
+    // uses_transmutation switch, edited in place (no row deletes).
+    Route::get('grade-scale', [GradeScaleController::class, 'landing'])->name('grade-scale');
+    Route::get('grade-scale/{gradingScheme}', [GradeScaleController::class, 'edit'])->name('grade-scale.edit');
+    Route::patch('grade-scale/{gradingScheme}', [GradeScaleController::class, 'update'])->name('grade-scale.update');
+
+    // Status colors: the whole Green/Yellow/Red set per scheme.
+    Route::get('status-colors', [StatusRuleController::class, 'landing'])->name('status-colors');
+    Route::get('status-colors/{gradingScheme}', [StatusRuleController::class, 'edit'])->name('status-colors.edit');
+    Route::patch('status-colors/{gradingScheme}', [StatusRuleController::class, 'update'])->name('status-colors.update');
+
+    // Interventions: global types (create/edit/deactivate) plus
+    // per-color suggestions scoped to the scheme screen.
+    Route::get('interventions', [InterventionController::class, 'landing'])->name('interventions');
+    Route::post('interventions', [InterventionController::class, 'store'])->name('interventions.store');
+    Route::get('interventions/{gradingScheme}', [InterventionController::class, 'edit'])->name('interventions.edit');
+    Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
+    Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

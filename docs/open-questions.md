@@ -6,6 +6,7 @@ Questions the client has not answered yet. Every guess in code gets an
 Format per question:
 
 ## <Question>
+
 - **Why it matters:**
 - **Assumed for now:**
 - **Decided:** (date + answer, once the client responds)
@@ -13,63 +14,153 @@ Format per question:
 ---
 
 ## Enrollment statuses beyond `enrolled`?
+
 - **Why it matters:** `EnrollmentStatus` currently has only `Enrolled` (migration default and the only value referenced in code). Phase 1 enrollment screens need to know if dropped/transferred/completed are real states.
 - **Assumed for now:** Only `enrolled` exists; no other statuses invented. Code comment: `ASSUMPTION:` in `app/Enums/EnrollmentStatus.php`.
 - **Decided:**
 
 ## SMS provider and credentials (Phase 5)?
+
 - **Why it matters:** Notification deliveries need a real gateway later; for now the design uses an SMS gateway interface with a log driver and no real credentials.
 - **Assumed for now:** Log driver only; provider chosen before Phase 5 implementation.
 - **Decided:**
 
 ## Can an admin reset the password of a deactivated student?
+
 - **Why it matters:** A deactivated student's login is disabled (decision 3), so a reset has no effect until reactivation; it may be friendlier to allow it so reactivation is one click.
 - **Assumed for now:** Allowed (policy checks role admin only, not `is_active`). Code: `app/Policies/StudentPolicy.php::resetPassword`.
 - **Decided:**
 
 ## Is the student number editable after creation?
+
 - **Why it matters:** The student number is the login username (decision 2); editing it changes how the student logs in.
 - **Assumed for now:** Editable by an admin on the edit page; username is kept in sync (lowercase student number) in the same transaction. `contact_no` is free-form (no format validation). No separate student "show" page — the edit page is the detail screen.
 - **Decided:**
 
 ## Teacher login username: employee number?
+
 - **Why it matters:** Teachers need a login username (decision 2), and `teachers.employee_no` is nullable with no separate username field. If some teachers have no employee number, the username cannot simply be derived from it.
 - **Assumed for now:** The employee number is required on the admin create/edit forms and the username is its lowercase form, mirroring students. Uniqueness is checked against both `teachers.employee_no` and `users.username`. Code: `app/Concerns/TeacherValidationRules.php`, `app/Http/Controllers/Admin/TeacherController.php`.
 - **Decided:**
 
 ## Guardian login username: what should it be?
+
 - **Why it matters:** Guardians need a login username, but the `guardians` table has no ID-number column to derive one from (unlike students/teachers), and a guardian may have several children or share a child with another guardian, so a child's student number cannot be the username.
 - **Assumed for now:** The admin types the guardian's username on the create/edit forms; it is stored lowercase and must be unique across all users. Code: `app/Concerns/GuardianValidationRules.php`, `app/Http/Controllers/Admin/GuardianController.php`.
 - **Decided:**
 
 ## Guardian–student linking details?
+
 - **Why it matters:** The pivot's `relationship` column is nullable free text with no specified values, and no rule says which students may be linked (e.g. only active ones) or where linking happens.
 - **Assumed for now:** Relationship is optional free text (e.g. "Mother", "Father", "Aunt"). Any existing student can be linked, active or not. Linking/unlinking happens on the guardian edit page; linking an already-linked student is a validation error. Unlinking removes only the pivot row. Code: `app/Http/Controllers/Admin/GuardianController.php`, `app/Http/Requests/Admin/LinkGuardianStudentRequest.php`.
 - **Decided:**
 
 ## "Current" flags on school years and semesters?
+
 - **Why it matters:** Both tables have `is_current`, but nothing specifies whether marking one current should clear the others, over what scope (globally or per school year), or whether there must always be exactly one current.
-- **Assumed for now:** At most one current school year overall; at most one current semester *per school year*. Marking one current (create or edit checkbox) clears the flag on the others in the same transaction. Having none current is allowed. School years, semesters and sections have no delete action (their FKs restrict deletion); a year/semester is retired by unmarking it current. Code: `app/Http/Controllers/Admin/SchoolYearController.php`, `app/Http/Controllers/Admin/SemesterController.php`, traits in `app/Concerns/*ValidationRules.php`.
+- **Assumed for now:** At most one current school year overall; at most one current semester _per school year_. Marking one current (create or edit checkbox) clears the flag on the others in the same transaction. Having none current is allowed. School years, semesters and sections have no delete action (their FKs restrict deletion); a year/semester is retired by unmarking it current. Code: `app/Http/Controllers/Admin/SchoolYearController.php`, `app/Http/Controllers/Admin/SemesterController.php`, traits in `app/Concerns/*ValidationRules.php`.
 - **Decided:**
 
 ## Section year level and adviser rules?
+
 - **Why it matters:** `sections.year_level` is a nullable string and `adviser_id` a nullable teacher FK, with no specified set of year levels or adviser eligibility.
-- **Assumed for now:** Year level is free text (e.g. "Grade 7"); the adviser may be any existing teacher, active or not, or nobody. Code: `app/Concerns/SectionValidationRules.php`.
-- **Decided:**
+- **Assumed for now:** The adviser may be any existing teacher, active or not, or nobody (unchanged). Code: `app/Concerns/SectionValidationRules.php`.
+- **Decided:** 2026-12-14 (Step B) — Year level is Grade 11 or Grade 12 only (`YearLevel` enum, decision 11), required on create/edit; a legacy pre-constraint value may stay unchanged on edit but cannot be switched to another non-SHS level. `strand` is nullable free text. Adviser eligibility assumption above stands unanswered.
 
 ## Subject weight profile and deactivation effect?
+
 - **Why it matters:** `subjects.weight_profile_id` exists but grading rules (Phase 2 seeders/UI) do not exist yet, so there is nothing to pick from; and it is unspecified whether deactivating a subject should block its existing class offerings.
-- **Assumed for now:** The weight-profile link is not on the subject form yet (arrives with Phase 2). Deactivating a subject only flips `is_active`; existing class offerings/history are untouched. Code: `app/Concerns/SubjectValidationRules.php`.
-- **Decided:**
+- **Assumed for now:** Deactivating a subject only flips `is_active`; existing class offerings/history are untouched. Code: `app/Concerns/SubjectValidationRules.php`.
+- **Decided:** 2026-12-14 (Phase 2a) — `weight_profile_id` is an optional select on the subject create/edit forms (blank = none). Deactivation effect unchanged: only flips `is_active`.
 
 ## Class offering teacher/subject eligibility and grading links?
+
 - **Why it matters:** `class_offerings.teacher_id` is nullable and `grading_scheme_id`/`weight_profile_id` exist but Phase 2 grading rules do not exist yet; subjects can be deactivated after an offering is created.
-- **Assumed for now:** The teacher may be any existing teacher (active or not) or nobody yet. The create form offers only active subjects, but validation accepts any existing subject and the edit form keeps a deactivated current subject selectable, so existing offerings stay editable. Grading-scheme/weight-profile fields are not on the form until Phase 2. Code: `app/Concerns/ClassOfferingValidationRules.php`, `app/Concerns/MasterDataOptions.php`.
+- **Assumed for now:** The teacher may be any existing teacher (active or not) or nobody yet. The create form offers only active subjects, but validation accepts any existing subject and the edit form keeps a deactivated current subject selectable, so existing offerings stay editable. Code: `app/Concerns/ClassOfferingValidationRules.php`, `app/Concerns/MasterDataOptions.php`.
+- **Decided:** 2026-12-14 (Phase 2a) — `grading_scheme_id` (blank = use the default scheme) and `weight_profile_id` (blank = use the subject's profile) are optional selects on the offering forms. A chosen profile must belong to the effective scheme (chosen scheme, else the default); when neither resolves (no scheme chosen and no default exists), the profile is allowed through and re-checked at grade time (`ClassOffering::effectiveWeightProfile()`).
+
+## Must sibling period final weights total 100?
+
+- **Why it matters:** `grading_periods.final_weight` will presumably weight child period grades into their parent (and top-level periods into the final grade). Periods are created one at a time, so enforcing "siblings total 100" on every save would block intermediate states; not enforcing it risks weights that silently do not add up when Phase 3 aggregation lands.
+- **Assumed for now:** Only the 0–100 range is validated; no sum rule yet. Revisit when Phase 3 defines period aggregation. Code: `app/Concerns/GradingPeriodValidationRules.php`.
+- **Decided:**
+
+## Passing grade units and decimal-places range?
+
+- **Why it matters:** `grading_schemes.passing_grade` (decimal 5,2) has no inherent unit in the schema; the validation caps chosen decide what an admin can enter.
+- **Assumed for now:** Passing grade is a percentage (same units as the computed total grade), so 0–100; `decimal_places` limited to 0–4. Code: `app/Concerns/GradingSchemeValidationRules.php`.
+- **Decided:**
+
+## Can grading rule records be deleted?
+
+- **Why it matters:** Schemes, periods, components and weight profiles have no `is_active` flag, so "retiring" one needs a rule; Phase 1 master data has no delete actions either.
+- **Assumed for now:** No delete actions in the admin UI (decision 10). A component leaves a profile by clearing its weight in the profile form; a scheme stops being default by marking another (or unmarking). Unused records simply stay. Code: Phase 2a routes in `routes/web.php`.
 - **Decided:**
 
 ## Enrollment corrections: edit-only, status fixed?
+
 - **Why it matters:** Enrollments carry scores/period grades (restrictOnDelete) and `EnrollmentStatus` has only `enrolled`, so there is no specified way to remove, transfer or close an enrollment.
 - **Assumed for now:** No delete and no status field on the forms — status is always `enrolled` (a submitted status is ignored). Mistakes are corrected by editing the enrollment to another section/semester (still at most one enrollment per student per semester). The student dropdown includes inactive students, labelled as such. Code: `app/Concerns/EnrollmentValidationRules.php`, `app/Http/Controllers/Admin/EnrollmentController.php`.
+- **Decided:**
+
+## College vs K-12 curriculum?
+
+- **Why it matters:** Earlier phase notes assumed a "default K-12 + college example" seeder; the target school levels decide what seed data and wording the system needs.
+- **Assumed for now:** n/a — answered before any college seed data was built.
+- **Decided:** 2026-12-14 — Senior High School only, under DO 015 s. 2026 (decision 11). No college anywhere.
+
+## Which grade levels does the school serve?
+
+- **Why it matters:** Section year levels, seed data and wizard defaults all depend on the served levels.
+- **Assumed for now:** n/a — answered before sections were constrained to fixed year levels.
+- **Decided:** 2026-12-14 — Grades 11 and 12 (Senior High School) only (decision 11). Sections use "Grade 11" / "Grade 12" year levels (Step B).
+
+## Are SHS subjects year-long across three terms, or semester-based?
+
+- **Why it matters:** This decides whether a class offering belongs to a school year or a semester (`class_offerings.semester_id`, `enrollments.semester_id`). The DO 015 three-term calendar (decision 12) suggests subjects may run year-long across Terms 1–3, which the current semester model does not express.
+- **Assumed for now:** Keep the existing semester model; do NOT build class-period/worksheet screens around it yet (Phase 3 design waits for the answer). Code: `class_offerings`/`enrollments` migrations, Phase 1b-iii screens.
+- **Decided:**
+
+## Descriptor labels for SHS under DO 015?
+
+- **Why it matters:** Descriptor rows map a transmuted term grade to a label (e.g. "Proficient"). One secondary source lists Advancing, Benchmarking, Connecting, Developing, Emerging — unclear whether these apply to SHS.
+- **Assumed for now:** Descriptors left blank — no descriptor rows seeded; the calculator returns a null descriptor until confirmed. Code: `GradeCalculator` descriptor lookup (Step D).
+- **Decided:**
+
+## Grade 12 not yet on Strengthened SHS: confirm the exact DO 8 (2015) SHS weights?
+
+- **Why it matters:** Reports say learners not yet on Strengthened SHS keep DO 8 weights with the adjusted transmutation table. The seeded fallback profile ("Grade 12 not yet on Strengthened SHS (DO 8 2015) core", WW/PT/EX 25/50/25) rests on secondary summaries.
+- **Assumed for now:** 25/50/25, flagged `ASSUMPTION:` in the seeder. Also verify all DO 015 weights against Table 10. Code: `database/seeders/SchemeSeeder.php` (Step D).
+- **Decided:**
+
+## Verify the full adjusted transmutation table against DO 015 Annex D?
+
+- **Why it matters:** The seeded transmutation bands are generated from a formula derived from published sample rows (Step D), and the sources available are secondary summaries. Known discrepancy: one source prints "0 – 4.67 → 60" while the pattern puts Term Grade 61 at 4.67 (TG 60 starts at 0.00); the pattern is kept and the first band boundary needs checking against Annex D.
+- **Assumed for now:** Bands generated by the derived rule (TG 75–100: 70 + 1.18k; TG 60–74: ceil(j·14/3, 2dp)); every band to be verified against the official Annex D before production use. Code: `SchemeSeeder` transmutation generation (Step D).
+- **Decided:**
+
+## Green/Yellow/Red status color cut-offs?
+
+- **Why it matters:** Status rules need a minimum score per color; the cut-offs are school-visible labels on every grade report.
+- **Assumed for now:** Red from 0, Yellow from 75, Green from 85 (seeded, admin-editable rows). Code: `SchemeSeeder` status rules (Step D).
+- **Decided:**
+
+## Rounding of the zero-based term grade (from SY 2027-28, no transmutation)?
+
+- **Why it matters:** Without transmutation, how the initial percentage becomes the term grade (whole number? decimals?) is unspecified in the sources read so far.
+- **Assumed for now:** Nearest whole number, half up (bcmath). If transmutation is on but a scheme has no transmutation rows, the calculator falls back to the same zero-based rounding instead of failing the computation. Code: `GradeCalculator::termGrade()` (Step D).
+- **Decided:**
+
+## Locked weight profile: may it still be renamed?
+
+- **Why it matters:** Decision 13 freezes a profile once posted grades use it and D6 makes its weights read-only; whether the name (a label, not a rule) may still change is unspecified.
+- **Assumed for now:** Yes — scheme and weights are frozen, the name stays editable; everything else about a locked profile is rejected in the Form Request, not just hidden in the UI. Code: `app/Concerns/WeightProfileValidationRules.php`.
+- **Decided:**
+
+## Is the final grade (average of the three term grades) shown to parents?
+
+- **Why it matters:** Parent-facing screens (Phase 6 demo web view, later the Android app) need to know whether to display a final grade, term grades only, or both.
+- **Assumed for now:** Nothing displays a final grade yet; no aggregation code exists. Revisit in Phase 3 (aggregation) / Phase 6 (portals).
 - **Decided:**
 
 ## _(more questions as they surface during phases)_

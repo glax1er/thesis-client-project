@@ -27,12 +27,13 @@ class SectionController extends Controller
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $sections = Section::query()
-            ->select(['id', 'code', 'year_level', 'adviser_id'])
+            ->select(['id', 'code', 'year_level', 'strand', 'adviser_id'])
             ->with(['adviser:id,full_name,employee_no'])
             ->when($pattern !== null, function (Builder $query) use ($pattern) {
                 $query->where(function (Builder $query) use ($pattern) {
                     $query->where('code', 'like', $pattern)
                         ->orWhere('year_level', 'like', $pattern)
+                        ->orWhere('strand', 'like', $pattern)
                         ->orWhereHas('adviser', fn (Builder $teacher) => $teacher->where('full_name', 'like', $pattern));
                 });
             })
@@ -43,6 +44,7 @@ class SectionController extends Controller
                 'id' => $section->id,
                 'code' => $section->code,
                 'year_level' => $section->year_level,
+                'strand' => $section->strand,
                 'adviser_id' => $section->adviser_id,
                 'adviser' => $section->adviser ? [
                     'id' => $section->adviser->id,
@@ -70,6 +72,7 @@ class SectionController extends Controller
     {
         $data = $request->validated();
         $data['adviser_id'] = $data['adviser_id'] ?? null;
+        $data['strand'] = $data['strand'] ?? null;
 
         Section::create($data);
 
@@ -89,6 +92,7 @@ class SectionController extends Controller
                 'id' => $section->id,
                 'code' => $section->code,
                 'year_level' => $section->year_level,
+                'strand' => $section->strand,
                 'adviser_id' => $section->adviser_id,
                 'adviser' => $section->adviser ? [
                     'id' => $section->adviser->id,
@@ -104,6 +108,7 @@ class SectionController extends Controller
     {
         $data = $request->validated();
         $data['adviser_id'] = $data['adviser_id'] ?? null;
+        $data['strand'] = $data['strand'] ?? null;
 
         $section->update($data);
 

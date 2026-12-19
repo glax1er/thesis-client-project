@@ -96,6 +96,7 @@ class PeriodGradeService
             ['class_period_id' => $classPeriod->id, 'enrollment_id' => $enrollment->id],
             [
                 'total_grade' => $result->totalGrade,
+                'initial_grade' => $result->initialGrade,
                 'numeric_equivalent' => $result->numericEquivalent,
                 'descriptive_equivalent' => $result->descriptiveEquivalent,
                 'status_color' => $result->statusColor,

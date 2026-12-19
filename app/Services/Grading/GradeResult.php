@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 final class GradeResult
 {
     public function __construct(
+        public readonly ?string $initialGrade,
         public readonly ?string $totalGrade,
         public readonly bool $isComplete,
         public readonly array $breakdown,

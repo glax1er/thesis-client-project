@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Models\Subject;
 use App\Models\User;
+use App\Models\WeightProfile;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function subjectAdmin(): User
@@ -163,4 +164,84 @@ it('reactivates a subject', function () {
         ->assertRedirect(route('admin.subjects.edit', $subject));
 
     expect($subject->fresh()->is_active)->toBeTrue();
+});
+
+it('creates a subject with a default weight profile', function () {
+    $profile = WeightProfile::factory()->create();
+
+    $this->actingAs(subjectAdmin())
+        ->post(route('admin.subjects.store'), subjectPayload(['weight_profile_id' => $profile->id]))
+        ->assertRedirect(route('admin.subjects.index'));
+
+    expect(Subject::firstOrFail()->weight_profile_id)->toBe($profile->id);
+});
+
+it('creates a subject without a weight profile', function () {
+    $this->actingAs(subjectAdmin())
+        ->post(route('admin.subjects.store'), subjectPayload(['weight_profile_id' => null]))
+        ->assertRedirect(route('admin.subjects.index'));
+
+    expect(Subject::firstOrFail()->weight_profile_id)->toBeNull();
+});
+
+it('rejects a nonexistent weight profile on subject create and update', function () {
+    $this->actingAs(subjectAdmin())
+        ->from(route('admin.subjects.create'))
+        ->post(route('admin.subjects.store'), subjectPayload(['weight_profile_id' => 999999]))
+        ->assertSessionHasErrors('weight_profile_id');
+
+    $subject = Subject::factory()->create();
+
+    $this->actingAs(subjectAdmin())
+        ->from(route('admin.subjects.edit', $subject))
+        ->patch(route('admin.subjects.update', $subject), [
+            'code' => $subject->code,
+            'title' => $subject->title,
+            'weight_profile_id' => 999999,
+        ])
+        ->assertSessionHasErrors('weight_profile_id');
+});
+
+it('sets and clears a subject weight profile on update', function () {
+    $subject = Subject::factory()->create();
+    $profile = WeightProfile::factory()->create();
+
+    $this->actingAs(subjectAdmin())
+        ->patch(route('admin.subjects.update', $subject), [
+            'code' => $subject->code,
+            'title' => $subject->title,
+            'weight_profile_id' => $profile->id,
+        ])
+        ->assertRedirect(route('admin.subjects.index'));
+
+    expect($subject->fresh()->weight_profile_id)->toBe($profile->id);
+
+    $this->actingAs(subjectAdmin())
+        ->patch(route('admin.subjects.update', $subject), [
+            'code' => $subject->code,
+            'title' => $subject->title,
+            'weight_profile_id' => null,
+        ])
+        ->assertRedirect(route('admin.subjects.index'));
+
+    expect($subject->fresh()->weight_profile_id)->toBeNull();
+});
+
+it('shows weight profile options on the subject create and edit pages', function () {
+    $profile = WeightProfile::factory()->create(['name' => 'Standard']);
+    $subject = Subject::factory()->create(['weight_profile_id' => $profile->id]);
+
+    $this->actingAs(subjectAdmin())
+        ->get(route('admin.subjects.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('weightProfiles', 1)
+            ->where('weightProfiles.0.name', 'Standard')
+        );
+
+    $this->actingAs(subjectAdmin())
+        ->get(route('admin.subjects.edit', $subject))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('subject.weight_profile_id', $profile->id)
+            ->has('weightProfiles', 1)
+        );
 });

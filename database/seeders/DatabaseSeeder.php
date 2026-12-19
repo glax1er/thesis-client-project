@@ -11,15 +11,23 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database. Idempotent: the whole seed can
+     * be re-run without duplicating the test user or the SHS rulebook
+     * (SchemeSeeder).
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $attributes = User::factory()->make()->getAttributes();
+        unset($attributes['id']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::updateOrCreate(
+            ['email' => 'test@example.com'],
+            array_merge($attributes, [
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ])
+        );
+
+        $this->call(SchemeSeeder::class);
     }
 }

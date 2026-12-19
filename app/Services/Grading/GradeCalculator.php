@@ -4,6 +4,7 @@ namespace App\Services\Grading;
 
 use App\Models\ClassPeriod;
 use App\Models\Enrollment;
+use App\Models\GradingScheme;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
@@ -20,12 +21,14 @@ class GradeCalculator
 
         $scheme = $offering->effectiveScheme();
         $profile = $offering->effectiveWeightProfile();
-        $places = (int) $scheme->decimal_places;
 
         $items = $classPeriod->assessmentItems()
             ->with(['scores' => fn ($query) => $query->where('enrollment_id', $enrollment->id)])
             ->get();
 
+        // Only the components the profile lists take part (decision 12:
+        // a profile may omit a component, and later worksheets must
+        // not require one it does not list).
         $rows = $profile->components
             ->sortBy('sequence')
             ->map(fn ($component) => $this->componentRow(
@@ -37,32 +40,79 @@ class GradeCalculator
         $isComplete = $rows->isNotEmpty()
             && $rows->every(fn ($row) => $row['percent'] !== null && $row['pending'] === 0);
 
-        $total = $this->weightedTotal($rows);
+        $weighted = $this->weightedTotal($rows);
 
-        if ($total === null) {
-            return new GradeResult(null, false, $rows->all(), null, null, null, null, null, collect());
+        if ($weighted === null) {
+            return new GradeResult(
+                initialGrade: null,
+                totalGrade: null,
+                isComplete: false,
+                breakdown: $rows->all(),
+                statusColor: null,
+                statusLabel: null,
+                numericEquivalent: null,
+                descriptiveEquivalent: null,
+                isPassing: null,
+                suggestedInterventions: collect(),
+            );
         }
 
-        $total = $this->round($total, $places);
+        // ASSUMPTION: the initial grade is rounded to 2 decimals before
+        // the transmutation lookup (decision 12). The scheme's
+        // decimal_places setting no longer drives rounding.
+        $initialGrade = $this->round($weighted, 2);
+        $termGrade = $this->termGrade($scheme, $initialGrade);
 
-        $statusRule = $this->pickRow($offering->effectiveStatusRules(), $total);
-        $scaleRow = $this->pickRow($scheme->scaleRows, $total);
+        // Pass/fail and status color are decided on the TRANSMUTED term
+        // grade (decision 12), via the scheme's passing grade and the
+        // effective status rules (class overrides included whole-set).
+        $statusRule = $this->pickRow($offering->effectiveStatusRules(), $termGrade);
+        $descriptorRow = $this->pickRow($scheme->descriptorRows, $termGrade);
+        $isPassing = bccomp($termGrade, (string) $scheme->passing_grade, 2) >= 0;
 
         $suggested = $statusRule
             ? ($scheme->statusRules()->where('color', $statusRule->color)->first()?->interventionTypes ?? collect())
             : collect();
 
         return new GradeResult(
-            totalGrade: $total,
+            initialGrade: $initialGrade,
+            totalGrade: $termGrade,
             isComplete: $isComplete,
             breakdown: $rows->all(),
             statusColor: $statusRule?->color,
             statusLabel: $statusRule?->label,
-            numericEquivalent: $scaleRow?->numeric_equivalent,
-            descriptiveEquivalent: $scaleRow?->descriptive_equivalent,
-            isPassing: $scaleRow?->is_passing,
+            // Kept in sync with the term grade: total_grade now holds
+            // the transmuted grade itself (decision 12).
+            numericEquivalent: $termGrade,
+            descriptiveEquivalent: $descriptorRow?->descriptive_equivalent,
+            isPassing: $isPassing,
             suggestedInterventions: $suggested,
         );
+    }
+
+    /**
+     * The term grade for a rounded initial grade: transmuted through
+     * the scheme's adjusted table when the scheme uses transmutation
+     * (decision 12), otherwise the initial grade rounded to the
+     * nearest whole number.
+     *
+     * ASSUMPTION: when transmutation is on but the scheme has no
+     * usable transmutation rows, fall back to the zero-based rounding
+     * rather than failing the whole computation. ASSUMPTION (open
+     * question): the zero-based term grade rounds to the nearest
+     * whole number, half up.
+     */
+    private function termGrade(GradingScheme $scheme, string $initialGrade): string
+    {
+        if ($scheme->uses_transmutation) {
+            $row = $this->pickRow($scheme->transmutationRows, $initialGrade);
+
+            if ($row !== null && $row->numeric_equivalent !== null) {
+                return $this->round((string) $row->numeric_equivalent, 0);
+            }
+        }
+
+        return $this->round($initialGrade, 0);
     }
 
     private function componentRow($component, Collection $items): array

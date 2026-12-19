@@ -29,6 +29,7 @@ export type SectionSummary = {
     id: number;
     code: string;
     year_level: string | null;
+    strand: string | null;
     adviser_id: number | null;
     adviser: TeacherOption | null;
 };
@@ -38,6 +39,7 @@ export type SubjectSummary = {
     code: string;
     title: string;
     is_active: boolean;
+    weight_profile_id: number | null;
 };
 
 export type SemesterOption = {
@@ -67,6 +69,8 @@ export type ClassOfferingSummary = {
     subject_id: number;
     teacher_id: number | null;
     room: string | null;
+    grading_scheme_id: number | null;
+    weight_profile_id: number | null;
     semester: {
         id: number;
         name: string;

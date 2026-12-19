@@ -20,6 +20,7 @@ Client/developer decisions — changing one means editing this file first, then 
 
 6. **Grades use decimal columns and bcmath, rounded once at the end. Status color comes from the rounded total.**
    Because binary float drift must never flip a passing/failing boundary; one rounding point means displayed grade and assigned status always agree.
+   _Superseded in part on 2026-12-14 by decision 12: status color and pass/fail are decided on the transmuted term grade, and rounding is two-stage (initial grade rounded to 2 decimals, then transmuted to a whole number). The bcmath/decimal-columns part stands._
 
 7. **Score states: blank (pending), missing (counts as zero), zero.**
    Because "not entered yet", "absent", and "scored nothing" are different facts; only missing and zero count against the student immediately, blank blocks completion.
@@ -29,3 +30,18 @@ Client/developer decisions — changing one means editing this file first, then 
 
 9. **Things the database cannot enforce are validated in PHP: score ≤ max, enrollment belongs to the class, period belongs to the class's scheme, weights total 100, nothing editable after approval.**
    Because cross-table coherence cannot be expressed as a simple FK/unique; validating in the service layer (in one transaction, before writing) keeps the same guarantees where the database cannot.
+
+10. **Grading rule records are never deleted from the admin UI, and rule sets are saved complete: at most one default grading scheme; a weight profile's items always total 100.**
+    Because grading history must stay interpretable — a past grade's scheme and weights must still resolve — so correcting a rule means editing or unlinking it, never removing it (mirrors decision 3 for people). A single default makes "which scheme applies?" unambiguous when a class names none, and saving a profile's items as one complete set (decision 9) keeps its weights coherent at every moment instead of half-edited.
+
+11. **Scope: Senior High School only (Grades 11–12). No college.**
+    Because the client school serves SHS only. Any college wording, examples or plans from earlier phase notes are dropped.
+
+12. **Grading basis: DepEd Order No. 015, s. 2026 for SY 2026-27 (supersedes DO 8, s. 2015). Passing grade 75. Three-term school calendar (Term 1–3); final grade = average of the three term grades, rounded to the nearest whole number. Components: Written Works (WW), Performance Tasks (PT), Examinations (EX). A term's initial grade is the weighted sum of component percentages; for SY 2026-27 it is converted with an ADJUSTED TRANSMUTATION TABLE (initial 70.00 → 75). From SY 2027-28 there is NO transmutation (zero-based). Pass/fail and status colors are decided on the TRANSMUTED term grade, not the initial grade.**
+    Because DO 015 is the basis the school must follow from SY 2026-27; the adjusted table exists so an initial grade of 70 still transmutes to a passing 75. Note: the sources available during development are secondary summaries — the transmutation table, component weights and descriptors must be verified against the official DO 015 s. 2026 Annex D / Table 10 before production use.
+
+13. **A weight profile that has any posted grade using it can no longer be edited. The admin copies it into a new profile and relinks. Profiles with no posted grades stay editable.**
+    Because posted grades are frozen records (decision 8) that must stay interpretable; changing the weights behind them would silently rewrite what those grades mean. Copy-and-relink keeps history intact while still letting the rules evolve for new classes.
+
+14. **The student/guardian web pages are a small read-only TEST/DEMO web view. The Android app (later) is the real parent/student channel.**
+    Because parents and students will actually use the Android app; the web pages exist so the system can be demonstrated and tested in a browser, without building the mobile feature set twice.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Concerns\GradingOptions;
 use App\Concerns\ListSearch;
 use App\Concerns\MasterDataOptions;
 use App\Http\Controllers\Controller;
@@ -17,7 +18,7 @@ use Inertia\Response;
 
 class ClassOfferingController extends Controller
 {
-    use ListSearch, MasterDataOptions;
+    use GradingOptions, ListSearch, MasterDataOptions;
 
     public function index(Request $request): Response
     {
@@ -27,7 +28,7 @@ class ClassOfferingController extends Controller
         $pattern = $search !== null ? $this->likePattern($search) : null;
 
         $classOfferings = ClassOffering::query()
-            ->select(['id', 'semester_id', 'section_id', 'subject_id', 'teacher_id', 'room'])
+            ->select(['id', 'semester_id', 'section_id', 'subject_id', 'teacher_id', 'room', 'grading_scheme_id', 'weight_profile_id'])
             ->with([
                 'semester.schoolYear:id,name',
                 'section:id,code',
@@ -59,6 +60,8 @@ class ClassOfferingController extends Controller
                 'subject_id' => $offering->subject_id,
                 'teacher_id' => $offering->teacher_id,
                 'room' => $offering->room,
+                'grading_scheme_id' => $offering->grading_scheme_id,
+                'weight_profile_id' => $offering->weight_profile_id,
                 'semester' => [
                     'id' => $offering->semester->id,
                     'name' => $offering->semester->name,
@@ -94,6 +97,8 @@ class ClassOfferingController extends Controller
             'sections' => $this->sectionOptions(),
             'subjects' => $this->subjectOptions(),
             'teachers' => $this->teacherOptions(),
+            'gradingSchemes' => $this->gradingSchemeOptions(),
+            'weightProfiles' => $this->weightProfileOptions(),
         ]);
     }
 
@@ -101,6 +106,8 @@ class ClassOfferingController extends Controller
     {
         $data = $request->validated();
         $data['teacher_id'] = $data['teacher_id'] ?? null;
+        $data['grading_scheme_id'] = $data['grading_scheme_id'] ?? null;
+        $data['weight_profile_id'] = $data['weight_profile_id'] ?? null;
 
         ClassOffering::create($data);
 
@@ -128,6 +135,8 @@ class ClassOfferingController extends Controller
                 'subject_id' => $classOffering->subject_id,
                 'teacher_id' => $classOffering->teacher_id,
                 'room' => $classOffering->room,
+                'grading_scheme_id' => $classOffering->grading_scheme_id,
+                'weight_profile_id' => $classOffering->weight_profile_id,
                 'semester' => [
                     'id' => $classOffering->semester->id,
                     'name' => $classOffering->semester->name,
@@ -152,6 +161,8 @@ class ClassOfferingController extends Controller
             // Keep the current subject selectable even if it was deactivated.
             'subjects' => $this->subjectOptions($classOffering->subject_id),
             'teachers' => $this->teacherOptions(),
+            'gradingSchemes' => $this->gradingSchemeOptions(),
+            'weightProfiles' => $this->weightProfileOptions(),
         ]);
     }
 
@@ -159,6 +170,8 @@ class ClassOfferingController extends Controller
     {
         $data = $request->validated();
         $data['teacher_id'] = $data['teacher_id'] ?? null;
+        $data['grading_scheme_id'] = $data['grading_scheme_id'] ?? null;
+        $data['weight_profile_id'] = $data['weight_profile_id'] ?? null;
 
         $classOffering->update($data);
 

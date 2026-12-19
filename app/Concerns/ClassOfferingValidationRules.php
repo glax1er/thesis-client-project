@@ -3,6 +3,9 @@
 namespace App\Concerns;
 
 use App\Models\ClassOffering;
+use App\Models\GradingScheme;
+use App\Models\WeightProfile;
+use Closure;
 use Illuminate\Validation\Rule;
 
 trait ClassOfferingValidationRules
@@ -14,8 +17,15 @@ trait ClassOfferingValidationRules
      * adviser rule. The create form only offers active subjects, but any
      * existing subject validates so an offering whose subject was later
      * deactivated stays editable (decision 9-style PHP-side validation).
-     * ASSUMPTION: grading_scheme_id / weight_profile_id are not on this
-     * form yet — they arrive with the Phase 2 grading-rule settings.
+     *
+     * The grading links are optional: blank scheme means "use the
+     * default scheme", blank profile means "use the subject's profile".
+     * When a profile is given it must belong to the effective scheme
+     * (the chosen scheme, else the default) — the same match
+     * ClassOffering::effectiveWeightProfile() enforces at grade time.
+     * ASSUMPTION: when neither a scheme is chosen nor any default
+     * scheme exists there is nothing to match against yet, so the
+     * profile is allowed through and re-checked at grade time.
      */
     protected function classOfferingRules(?ClassOffering $classOffering = null): array
     {
@@ -34,6 +44,35 @@ trait ClassOfferingValidationRules
             ],
             'teacher_id' => ['nullable', 'integer', 'exists:teachers,id'],
             'room' => ['nullable', 'string', 'max:255'],
+            'grading_scheme_id' => ['nullable', 'integer', 'exists:grading_schemes,id'],
+            'weight_profile_id' => [
+                'nullable',
+                'integer',
+                'exists:weight_profiles,id',
+                function (string $attribute, mixed $value, Closure $fail) {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+
+                    $profile = WeightProfile::find($value);
+
+                    if ($profile === null) {
+                        return; // the exists rule already reported this
+                    }
+
+                    $schemeId = $this->input('grading_scheme_id');
+
+                    if ($schemeId === null || $schemeId === '') {
+                        $schemeId = GradingScheme::query()
+                            ->where('is_default', true)
+                            ->value('id');
+                    }
+
+                    if ($schemeId !== null && (int) $profile->grading_scheme_id !== (int) $schemeId) {
+                        $fail('The weight profile belongs to a different grading scheme than this class uses.');
+                    }
+                },
+            ],
         ];
     }
 }
