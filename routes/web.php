@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\WeightProfileController;
 use App\Http\Controllers\Teacher\SubjectLoadController;
+use App\Http\Controllers\Teacher\WorksheetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -184,6 +185,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::get('/', SubjectLoadController::class)->name('home');
+
+    Route::get('classes/{classOffering}/terms/{gradingPeriod}', [WorksheetController::class, 'show'])->name('worksheet.show');
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/columns', [WorksheetController::class, 'storeColumn'])->name('worksheet.columns.store');
+    Route::patch('classes/{classOffering}/terms/{gradingPeriod}/columns/{assessmentItem}', [WorksheetController::class, 'updateColumn'])->name('worksheet.columns.update');
+    Route::delete('classes/{classOffering}/terms/{gradingPeriod}/columns/{assessmentItem}', [WorksheetController::class, 'destroyColumn'])->name('worksheet.columns.destroy');
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
