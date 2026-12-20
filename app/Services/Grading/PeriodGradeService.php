@@ -16,7 +16,7 @@ class PeriodGradeService
 
     public function recompute(ClassPeriod $classPeriod, Enrollment $enrollment): PeriodGrade
     {
-        $this->assertNotLocked($classPeriod);
+        $this->assertEditable($classPeriod);
 
         return DB::transaction(function () use ($classPeriod, $enrollment) {
             $existing = PeriodGrade::where('class_period_id', $classPeriod->id)
@@ -38,10 +38,23 @@ class PeriodGradeService
 
     public function recomputeAll(ClassPeriod $classPeriod): void
     {
-        $this->assertNotLocked($classPeriod);
+        $this->assertEditable($classPeriod);
 
         foreach ($this->enrollmentsFor($classPeriod) as $enrollment) {
             $this->recompute($classPeriod, $enrollment);
+        }
+    }
+
+    private function assertEditable(ClassPeriod $classPeriod): void
+    {
+        $status = $classPeriod->fresh()->status;
+
+        if ($status->isLocked()) {
+            throw new DomainException('This class period is approved and locked.');
+        }
+
+        if (! $status->isEditable()) {
+            throw new DomainException('This class period has been submitted and can no longer be edited.');
         }
     }
 

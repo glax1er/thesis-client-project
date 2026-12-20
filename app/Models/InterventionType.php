@@ -9,6 +9,13 @@ class InterventionType extends Model
 {
     protected $fillable = ['name', 'description', 'is_active'];
 
-    protected function casts(): array { return ['is_active' => 'boolean']; }
-    public function studentInterventions(): HasMany { return $this->hasMany(StudentIntervention::class); }
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean'];
+    }
+
+    public function studentInterventions(): HasMany
+    {
+        return $this->hasMany(StudentIntervention::class);
+    }
 }

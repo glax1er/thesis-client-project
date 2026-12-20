@@ -14,6 +14,13 @@ class Score extends Model
         return ['raw_score' => 'decimal:2', 'is_missing' => 'boolean'];
     }
 
-    public function assessmentItem(): BelongsTo { return $this->belongsTo(AssessmentItem::class); }
-    public function enrollment(): BelongsTo { return $this->belongsTo(Enrollment::class); }
+    public function assessmentItem(): BelongsTo
+    {
+        return $this->belongsTo(AssessmentItem::class);
+    }
+
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
+    }
 }

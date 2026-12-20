@@ -20,9 +20,9 @@ return new class extends Migration
             $table->decimal('max_score', 8, 2)->nullable();
             $table->unsignedTinyInteger('sequence');
             $table->unique(
-            ['class_period_id', 'grade_component_id', 'sequence'],
-            'assessment_items_slot_unique'
-        );
+                ['class_period_id', 'grade_component_id', 'sequence'],
+                'assessment_items_slot_unique'
+            );
             $table->timestamps();
         });
     }

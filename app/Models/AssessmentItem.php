@@ -15,7 +15,18 @@ class AssessmentItem extends Model
         return ['given_on' => 'date', 'max_score' => 'decimal:2'];
     }
 
-    public function classPeriod(): BelongsTo { return $this->belongsTo(ClassPeriod::class); }
-    public function component(): BelongsTo { return $this->belongsTo(GradeComponent::class, 'grade_component_id'); }
-    public function scores(): HasMany { return $this->hasMany(Score::class); }
+    public function classPeriod(): BelongsTo
+    {
+        return $this->belongsTo(ClassPeriod::class);
+    }
+
+    public function component(): BelongsTo
+    {
+        return $this->belongsTo(GradeComponent::class, 'grade_component_id');
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class);
+    }
 }

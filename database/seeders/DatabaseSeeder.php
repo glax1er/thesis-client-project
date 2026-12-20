@@ -29,5 +29,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(SchemeSeeder::class);
+
+        $this->call(DemoSeeder::class);
     }
 }

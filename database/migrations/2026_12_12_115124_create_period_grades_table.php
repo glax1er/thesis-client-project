@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('period_grades', function (Blueprint $table) {
+        Schema::create('period_grades', function (Blueprint $table) {
             $table->id();
             $table->foreignId('class_period_id')->constrained()->restrictOnDelete();
             $table->foreignId('enrollment_id')->constrained()->restrictOnDelete();

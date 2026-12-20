@@ -22,4 +22,13 @@ class ClassOfferingPolicy
     {
         return $user->role === UserRole::Admin;
     }
+
+    public function teach(User $user, ClassOffering $classOffering): bool
+    {
+        $teacher = $user->role === UserRole::Teacher ? $user->teacher : null;
+
+        return $teacher !== null
+            && $classOffering->teacher_id !== null
+            && (int) $classOffering->teacher_id === (int) $teacher->id;
+    }
 }

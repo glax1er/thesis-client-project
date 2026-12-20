@@ -163,4 +163,16 @@ Format per question:
 - **Assumed for now:** Nothing displays a final grade yet; no aggregation code exists. Revisit in Phase 3 (aggregation) / Phase 6 (portals).
 - **Decided:**
 
+## After a term is posted, how does a teacher correct a grade?
+
+- **Why it matters:** Posted grades are frozen (decisions 8 and 17). Real classes need corrections (a mis-encoded score).
+- **Assumed for now:** No correction flow. Teachers cannot edit after Submitted; an admin workaround is out of scope.
+- **Decided:**
+
+## Does a class offering run all three terms? (decision 18)
+
+- **Why it matters:** If SHS subjects are semestral, a class offering would use only some terms.
+- **Assumed for now:** Every class offering uses all top-level periods of its scheme. ASSUMPTION; no semester-specific logic.
+- **Decided:**
+
 ## _(more questions as they surface during phases)_

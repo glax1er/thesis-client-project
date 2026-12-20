@@ -13,4 +13,9 @@ enum ClassPeriodStatus: string
     {
         return $this === self::Approved;
     }
+
+    public function isEditable(): bool
+    {
+        return $this === self::NotStarted || $this === self::Draft;
+    }
 }

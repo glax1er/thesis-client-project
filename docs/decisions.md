@@ -45,3 +45,18 @@ Client/developer decisions — changing one means editing this file first, then 
 
 14. **The student/guardian web pages are a small read-only TEST/DEMO web view. The Android app (later) is the real parent/student channel.**
     Because parents and students will actually use the Android app; the web pages exist so the system can be demonstrated and tested in a browser, without building the mobile feature set twice.
+
+15. **Grade math lives only on the server (GradeCalculator and PeriodGradeService). The browser never computes grades; it shows the results returned after each save.**
+    Because two places computing grades would eventually disagree, and what the teacher sees must be exactly what gets posted.
+
+16. **A teacher can only open class offerings assigned to their own teacher profile.**
+    Because grades are personal records: a teacher sees and edits only their own classes. Students, guardians and admins have no access to the teacher worksheet.
+
+17. **Scores are editable only while a class period is Not Started or Draft.**
+    Because once a term is submitted or approved its grades are official records; changing them silently would break decision 8.
+
+18. **A class offering uses all top-level grading periods (Term 1-3) of its effective scheme.**
+    Because the client has not yet said whether SHS subjects run year-long or per semester (see open questions). ASSUMPTION; nothing semester-specific is built around it.
+
+19. **A worksheet shows only the components of the class's effective weight profile. A class with no usable profile cannot open its worksheet.**
+    Because a profile may omit a component (Work Immersion has no exam), and grading with a missing or mismatched profile would give wrong grades; the teacher is told to ask the admin.
