@@ -60,3 +60,6 @@ Client/developer decisions — changing one means editing this file first, then 
 
 19. **A worksheet shows only the components of the class's effective weight profile. A class with no usable profile cannot open its worksheet.**
     Because a profile may omit a component (Work Immersion has no exam), and grading with a missing or mismatched profile would give wrong grades; the teacher is told to ask the admin.
+
+20. **The teacher worksheet score grid shows server-returned draft results, tracks changed score cells, and marks missing work separately from blank scores. Enter moves focus to the next student in the same assessment column.**
+    Because teachers need to encode a class efficiently while preserving the scoring states and server-authoritative grade calculations already defined in decisions 7 and 15.

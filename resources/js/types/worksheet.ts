@@ -21,6 +21,20 @@ export type WorksheetStudent = {
     name: string;
 };
 
+export type WorksheetScore = {
+    raw_score: string | null;
+    is_missing: boolean;
+};
+
+export type WorksheetResult = {
+    enrollment_id: number;
+    initial_grade: string | null;
+    term_grade: string | null;
+    status_color: 'green' | 'yellow' | 'red' | null;
+    status_label: string | null;
+    is_complete: boolean;
+};
+
 export type WorksheetHeader = {
     subject: string;
     section: string;

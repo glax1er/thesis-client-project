@@ -1,7 +1,7 @@
 # SPMS Progress
 
 _Last updated: 2026-12-14 — Scope revised by client: SHS only, DO 015 s. 2026 grading basis (decisions 11–14). Steps A–D complete (see Revision block below). Phase 1 and Phase 2 are done.
-Next: Phase 3a-4 (save scores), 3a-5/6 (worksheet grid UI), then 3b. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+Next: Finish verification and commit Phase 3a-5/6 worksheet grid UI, then proceed to 3b. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -55,6 +55,7 @@ Missing: faculty worksheets (Phase 3), intervention column + per-class overrides
     - [x] Phase 3a-2 (2026-12-18): teacher subject-load home (`/teacher`): semester filter, class cards, student counts, per-term status badges. Term links point at the worksheet route built in 3a-3.
     - [x] Phase 3a-3: worksheet backend (lazy class period, column add/edit/remove, plain page)
     - [x] Phase 3a-4: score saving endpoint, results and scores props
+    - [ ] Phase 3a-5/6: worksheet score grid implementation is in the working tree (2026-12-21) with changed-cell save, missing toggles, inline validation errors, keyboard navigation and returned grade/status display. Verification and commit are pending because this shell has PHP 8.2.12 (project requires PHP 8.4.1+) and no available Node/npm commands. Added a result-props assertion to ScoreSaveTest.php; no test result is claimed.
 - [ ] Phase 4 — Intervention column + per-class status overrides
 - [ ] Phase 5 — Notifications (in-app + SMS log driver, templates, week-5 check)
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.
@@ -68,5 +69,6 @@ Missing: faculty worksheets (Phase 3), intervention column + per-class overrides
 - Never edit a migration that already ran; add a new one. Tests use `spms_test` only. Never touch `spms` DB / `migrate:fresh` without asking.
 - Business logic in services (reusable by a future `/api` + Sanctum layer). Web app only for now.
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
-- Every guess: `ASSUMPTION:` comment in code + a line in `docs/open-questions.md`.
+- Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
+- A task remains unchecked until the required full verification passes and its conventional commit is created.
 - Decisions (14, given by client/developer) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

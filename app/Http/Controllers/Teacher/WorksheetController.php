@@ -94,6 +94,7 @@ class WorksheetController extends Controller
             'header' => $header,
             'blocked' => null,
             'period' => ['status' => $period->status->value, 'editable' => $period->status->isEditable()],
+            'storeColumnUrl' => route('teacher.worksheet.columns.store', $params, false),
             'saveScoresUrl' => route('teacher.worksheet.scores.store', $params, false),
             'scores' => $scores,
             'results' => $results,

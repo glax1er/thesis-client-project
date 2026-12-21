@@ -86,7 +86,10 @@ it('saves scores, recomputes the draft result and returns it on the next load', 
         ->assertInertia(fn (Assert $page) => $page
             ->has('scores', 3)
             ->where("scores.{$s['enrollment']->id}-{$s['items']['WW']->id}.raw_score", '30.00')
+            ->where('results.0.initial_grade', '78.00')
+            ->where('results.0.term_grade', '78.00')
             ->where('results.0.status_color', 'yellow')
+            ->where('results.0.status_label', 'Yellow')
             ->where('results.0.is_complete', true)
             ->has('saveScoresUrl'));
 });
