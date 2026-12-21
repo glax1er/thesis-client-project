@@ -1,7 +1,7 @@
 # SPMS Progress
 
 _Last updated: 2026-12-14 — Scope revised by client: SHS only, DO 015 s. 2026 grading basis (decisions 11–14). Steps A–D complete (see Revision block below). Phase 1 and Phase 2 are done.
-Next: Phase 3 — Faculty class record / period worksheet / POST / print summary. Design is gated on the open question "year-long across three terms, or semester-based?" — do not build worksheet screens around the semester model until the client answers. STOP here until "continue"._
+Next: Phase 3a-4 (save scores), 3a-5/6 (worksheet grid UI), then 3b. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -26,6 +26,7 @@ Missing: faculty worksheets (Phase 3), intervention column + per-class overrides
 ## Phase checklist
 
 - [x] Phase 0 — Cleanup and docs (done 2026-12-13)
+- [ ] Phase 3a-4: Save scores with validate/editable logic, compose period results, return draft-back flow
     - New migration `2026_12_13_131910_phase0_cleanup`: unique `(grading_scheme_id, min_score)` + `(class_offering_id, min_score)`; `restrictOnDelete` on `posted_by`/`approved_by`/`recorded_by`; `guardians.is_active`.
     - `ClassOffering::effectiveWeightProfile()` scheme-match guard; `EnrollmentStatus` enum + cast (single case `enrolled` — ASSUMPTION, see open-questions); Guardian `is_active` fillable+cast.
     - Dead auth pages were already gone; dead tests (`RegistrationTest`, `PasswordResetTest`, `EmailVerificationTest`, `VerificationNotificationTest`) deleted 2026-12-13 (commit `deleted test files`).

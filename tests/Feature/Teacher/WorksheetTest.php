@@ -15,35 +15,7 @@ use App\Models\User;
 use App\Models\WeightProfile;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function worksheetSetup(array $weights = ['WW' => 20, 'PT' => 50, 'EX' => 30], bool $withProfile = true): array
-{
-    $scheme = GradingScheme::factory()->asDefault()->create();
-    $term = GradingPeriod::factory()->create(['grading_scheme_id' => $scheme->id, 'name' => 'Term 1', 'sequence' => 1]);
-    $profile = WeightProfile::factory()->create(['grading_scheme_id' => $scheme->id]);
-
-    $components = [];
-    $sequence = 1;
-    foreach ($weights as $code => $weight) {
-        $components[$code] = GradeComponent::factory()->create([
-            'grading_scheme_id' => $scheme->id, 'code' => $code, 'name' => $code, 'sequence' => $sequence++,
-        ]);
-        $profile->components()->attach($components[$code]->id, ['weight' => $weight]);
-    }
-
-    $teacher = Teacher::factory()->create();
-    $subject = Subject::factory()->create(['weight_profile_id' => $withProfile ? $profile->id : null]);
-    $semester = Semester::factory()->current()->create();
-    $offering = ClassOffering::factory()->create([
-        'semester_id' => $semester->id, 'subject_id' => $subject->id, 'teacher_id' => $teacher->id,
-    ]);
-
-    return compact('scheme', 'term', 'profile', 'components', 'teacher', 'offering');
-}
-
-function worksheetUrl(string $name, array $setup, array $extra = []): string
-{
-    return route($name, [$setup['offering'], $setup['term'], ...$extra]);
-}
+require_once __DIR__.'/../../Helpers/worksheet.php';
 
 it('creates the class period lazily and lists the active students', function () {
     $s = worksheetSetup();
