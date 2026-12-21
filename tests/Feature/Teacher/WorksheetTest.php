@@ -23,7 +23,8 @@ it('creates the class period lazily and lists the active students', function () 
             ->component('teacher/worksheet')
             ->where('blocked', null)
             ->where('period.status', 'not_started')
-            ->where('storeColumnUrl', worksheetUrl('teacher.worksheet.columns.store', $s))
+            ->where('storeColumnUrl', parse_url(worksheetUrl('teacher.worksheet.columns.store', $s), PHP_URL_PATH))
+            ->where('postUrl', parse_url(worksheetUrl('teacher.worksheet.post', $s), PHP_URL_PATH))
             ->has('components', 3)
             ->has('students', 2));
 

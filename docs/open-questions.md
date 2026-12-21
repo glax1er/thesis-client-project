@@ -160,13 +160,19 @@ Format per question:
 ## Is the final grade (average of the three term grades) shown to parents?
 
 - **Why it matters:** Parent-facing screens (Phase 6 demo web view, later the Android app) need to know whether to display a final grade, term grades only, or both.
-- **Assumed for now:** Nothing displays a final grade yet; no aggregation code exists. Revisit in Phase 3 (aggregation) / Phase 6 (portals).
+- **Assumed for now:** The teacher class summary displays the calculated final grade. Student and guardian views do not exist yet, so parent visibility remains undecided. Code: `ClassFinalGradeService` and the teacher `class-summary` page.
 - **Decided:**
 
 ## After a term is posted, how does a teacher correct a grade?
 
 - **Why it matters:** Posted grades are frozen (decisions 8 and 17). Real classes need corrections (a mis-encoded score).
 - **Assumed for now:** No correction flow. Teachers cannot edit after Submitted; an admin workaround is out of scope.
+- **Decided:**
+
+## How should the provisional final grade be calculated before all three terms are posted?
+
+- **Why it matters:** The class summary can show incomplete year results, but the final grade is defined as the average of all three term grades.
+- **Assumed for now:** Average only the posted term grades, rounded to the nearest whole number with half up. Show no number before the first term is posted and label every result Provisional until all three terms are posted. Code comment: `ASSUMPTION:` in `ClassFinalGradeService`.
 - **Decided:**
 
 ## Does a class offering run all three terms? (decision 18)

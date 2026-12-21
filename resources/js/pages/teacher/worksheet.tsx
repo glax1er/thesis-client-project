@@ -20,6 +20,7 @@ type PageProps = {
     period?: { status: string; editable: boolean };
     storeColumnUrl?: string;
     saveScoresUrl?: string;
+    postUrl?: string;
     components?: WorksheetComponent[];
     students?: WorksheetStudent[];
     scores?: Record<string, Cell>;
@@ -48,7 +49,7 @@ function ColumnRow({ column, editable }: { column: WorksheetColumn; editable: bo
     </div>;
 }
 
-export default function Worksheet({ header, blocked, period, storeColumnUrl, saveScoresUrl, components = [], students = [], scores = {}, results = [] }: PageProps) {
+export default function Worksheet({ header, blocked, period, storeColumnUrl, saveScoresUrl, postUrl, components = [], students = [], scores = {}, results = [] }: PageProps) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
     const [values, setValues] = useState<Record<string, Cell>>(scores);
     const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
@@ -103,7 +104,7 @@ export default function Worksheet({ header, blocked, period, storeColumnUrl, sav
         <div className="space-y-6 p-4">
             <Heading title={`${header.subject} · ${header.term}`} description={`${header.section} · ${header.room ?? 'No room'} · ${header.semester}${header.profile ? ` · ${header.profile}` : ''}`} />
             {blocked ? <p className="text-sm text-muted-foreground">{blocked}</p> : <>
-                <div className="flex items-center gap-3"><Badge variant="secondary">{period?.status.replace('_', ' ')}</Badge><Button disabled={!editable || dirty.length === 0} onClick={save}>SAVE</Button><Button disabled>Available in the next update</Button></div>
+                <div className="flex items-center gap-3"><Badge variant="secondary">{period?.status.replace('_', ' ')}</Badge><Button disabled={!editable || dirty.length === 0} onClick={save}>SAVE</Button><Button disabled={!editable} onClick={() => router.post(postUrl ?? '', {}, { preserveScroll: true })}>POST term</Button></div>
                 {messages.length > 0 && <ul className="text-sm text-red-600">{messages.map((message) => <li key={message}>{message}</li>)}</ul>}
                 <div className="space-y-3">
                     {components.map((component) => <section key={component.id} className="space-y-3 rounded-lg border p-4">

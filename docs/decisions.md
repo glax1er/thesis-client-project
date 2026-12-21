@@ -63,3 +63,6 @@ Client/developer decisions — changing one means editing this file first, then 
 
 20. **The teacher worksheet score grid shows server-returned draft results, tracks changed score cells, and marks missing work separately from blank scores. Enter moves focus to the next student in the same assessment column.**
     Because teachers need to encode a class efficiently while preserving the scoring states and server-authoritative grade calculations already defined in decisions 7 and 15.
+
+21. **Teachers submit a term only when every enrolled student has a complete result. Submission posts all results and marks the class period Submitted in one transaction. Admins approve submitted periods, recording who approved and when; approval locks the period.**
+    Because a term must not become official for only some students, and approval creates the read-only boundary required by decision 8.

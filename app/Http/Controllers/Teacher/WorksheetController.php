@@ -96,6 +96,7 @@ class WorksheetController extends Controller
             'period' => ['status' => $period->status->value, 'editable' => $period->status->isEditable()],
             'storeColumnUrl' => route('teacher.worksheet.columns.store', $params, false),
             'saveScoresUrl' => route('teacher.worksheet.scores.store', $params, false),
+            'postUrl' => route('teacher.worksheet.post', $params, false),
             'scores' => $scores,
             'results' => $results,
             'components' => $profile->components->sortBy('sequence')->values()->map(fn ($component) => [

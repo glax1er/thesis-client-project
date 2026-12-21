@@ -1,7 +1,7 @@
 # SPMS Progress
 
-_Last updated: 2026-12-14 — Scope revised by client: SHS only, DO 015 s. 2026 grading basis (decisions 11–14). Steps A–D complete (see Revision block below). Phase 1 and Phase 2 are done.
-Next: Finish verification and commit Phase 3a-5/6 worksheet grid UI, then proceed to 3b. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-21 � Phase 3 is complete, including the worksheet grid, term submission/approval, and final-grade summary. Verified with 388 passing tests and 2,697 assertions, `npm run types:check`, `npm run build`, and Pint on changed PHP files.
+Next: Phase 4, intervention column and per-class status-rule overrides. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -21,12 +21,12 @@ The client revised the scope (decisions 11–14): Senior High only, DepEd Order 
 ## Where we are
 
 Exists: full DB schema + models, username login with role redirects, role-middleware groups, admin master-data CRUD (Phase 1), the SHS grading rulebook — schemes/periods/components/weight profiles (Phase 2a) plus transmutation/descriptor scale, status colors, interventions, the DO 015 calculator and the idempotent SHS seeder (Steps A–D) — grading services with tests, starter-kit UI/tests.
-Missing: faculty worksheets (Phase 3), intervention column + per-class overrides (Phase 4), notifications (Phase 5), student/guardian portals (Phase 6, demo web view per decision 14), attendance (Phase 7), audit log + hardening (Phase 8), demo seed/docs (Phase 9), API layer (intentional, later).
+Missing: intervention column + per-class overrides (Phase 4); notifications (Phase 5); student/guardian portals (Phase 6, demo web view per decision 14); attendance (Phase 7); audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
 
 ## Phase checklist
 
 - [x] Phase 0 — Cleanup and docs (done 2026-12-13)
-- [ ] Phase 3a-4: Save scores with validate/editable logic, compose period results, return draft-back flow
+- [x] Phase 3a-4: Save scores with validate/editable logic, compose period results, return draft-back flow
     - New migration `2026_12_13_131910_phase0_cleanup`: unique `(grading_scheme_id, min_score)` + `(class_offering_id, min_score)`; `restrictOnDelete` on `posted_by`/`approved_by`/`recorded_by`; `guardians.is_active`.
     - `ClassOffering::effectiveWeightProfile()` scheme-match guard; `EnrollmentStatus` enum + cast (single case `enrolled` — ASSUMPTION, see open-questions); Guardian `is_active` fillable+cast.
     - Dead auth pages were already gone; dead tests (`RegistrationTest`, `PasswordResetTest`, `EmailVerificationTest`, `VerificationNotificationTest`) deleted 2026-12-13 (commit `deleted test files`).
@@ -50,13 +50,14 @@ Missing: faculty worksheets (Phase 3), intervention column + per-class overrides
     - [x] Phase 2a — Grading schemes, nested periods, grade components, weight profiles (2026-12-14): same pattern (admin-only policies + Form Requests, search + 15/page, `create` before `{param}` routes, sidebar entries, factories for all four). Schemes: unique name, passing grade 0–100, decimal places 0–4, single `is_default` (marking default clears the others in one transaction; having none is allowed, mirroring school years). Periods: optional parent in the same scheme; self/descendant parents rejected (no cycles); `final_weight` optional 0–100 with NO sibling-total rule yet (ASSUMPTION — revisit at Phase 3 aggregation); index indents children by depth. Components: code unique within scheme, max 10 chars. Weight profiles: items saved as a complete set — blank rows excluded, components must belong to the profile's scheme, no duplicate components, weights > 0 with at most 2 decimals totaling exactly 100.00 (bcmath); the form shows a live running total and disables submit until it hits 100. Links: optional `weight_profile_id` on the subject forms; optional `grading_scheme_id` + `weight_profile_id` on class-offering forms (blank scheme = default scheme, blank profile = subject's profile), validated so a chosen profile belongs to the effective scheme (allowed when no scheme resolves — ASSUMPTION). No delete actions on any rule record (decision 10). ASSUMPTIONS in `docs/open-questions.md`.
     - Verified: `php artisan test` 265 passed; `npm run types:check` clean; `npm run build` OK; Pint + vp fmt clean on changed files.
     - [ ] ~~Phase 2b — Grade scale rows, status rules (+ actions), intervention types; idempotent seeders (default K-12 + college example)~~ — superseded 2026-12-14 by the Steps A–D rulebook above (decisions 11–12); executed as Step D.
-- [ ] Phase 3 — Faculty class record / period worksheet / POST / print summary. Worksheet design must stay flexible (Step D7): a weight profile may omit a component (e.g. Work Immersion has no EX), so the worksheet must never require a component the profile does not list — `GradeCalculator` already works this way. Gated on the year-long vs semester-based open question.
+- [x] Phase 3 — Faculty class record / period worksheet / POST / print summary. Worksheet design must stay flexible (Step D7): a weight profile may omit a component (e.g. Work Immersion has no EX), so the worksheet must never require a component the profile does not list — `GradeCalculator` already works this way. Gated on the year-long vs semester-based open question.
     - [x] Phase 3a-1 (2026-12-18): decisions 15-19, `ClassPeriodStatus::isEditable()`, `PeriodGradeService` refuses non-editable periods, `ClassOfferingPolicy::teach`, idempotent `DemoSeeder` + `docs/demo-accounts.md`.
     - [x] Phase 3a-2 (2026-12-18): teacher subject-load home (`/teacher`): semester filter, class cards, student counts, per-term status badges. Term links point at the worksheet route built in 3a-3.
     - [x] Phase 3a-3: worksheet backend (lazy class period, column add/edit/remove, plain page)
     - [x] Phase 3a-4: score saving endpoint, results and scores props
-    - [ ] Phase 3a-5/6: worksheet score grid implementation is in the working tree (2026-12-21) with changed-cell save, missing toggles, inline validation errors, keyboard navigation and returned grade/status display. Verification and commit are pending because this shell has PHP 8.2.12 (project requires PHP 8.4.1+) and no available Node/npm commands. Added a result-props assertion to ScoreSaveTest.php; no test result is claimed.
-- [ ] Phase 4 — Intervention column + per-class status overrides
+    - [x] Phase 3a-5/6 (2026-12-21): worksheet score grid committed as `c7b7b4f` with changed-cell saving, missing toggles, inline validation errors, keyboard navigation, and server-returned grades/status. User reports manual and automated verification passed. The relative route-prop assertion was corrected.
+    - [x] Phase 3b (2026-12-21): teacher POST uses `PeriodGradeService` all-or-nothing submission and marks the period Submitted; the admin Classes group lists submitted terms and supports approval with approver/time. User reports manual and automated verification passed.
+    - [x] Phase 3 final-grade summary (2026-12-21): per-class teacher page averages posted term grades, rounds half up to a whole number, labels partial averages Provisional, and has landscape print styling. The provisional average assumption is recorded in `docs/open-questions.md`. Verified with the full test suite, types check, build, and Pint.
 - [ ] Phase 5 — Notifications (in-app + SMS log driver, templates, week-5 check)
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.
 - [ ] Phase 7 — Attendance
@@ -71,4 +72,4 @@ Missing: faculty worksheets (Phase 3), intervention column + per-class overrides
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
 - A task remains unchecked until the required full verification passes and its conventional commit is created.
-- Decisions (14, given by client/developer) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.
+- Decisions (21, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

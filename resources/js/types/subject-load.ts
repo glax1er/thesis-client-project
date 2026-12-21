@@ -13,6 +13,7 @@ export type SubjectLoadClass = {
     section: string;
     room: string | null;
     student_count: number;
+    summary_url: string;
     terms: SubjectLoadTerm[];
 };
 

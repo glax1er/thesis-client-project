@@ -2,6 +2,7 @@
 
 namespace App\Services\Grading;
 
+use App\Enums\ClassPeriodStatus;
 use App\Exceptions\IncompleteGradesException;
 use App\Models\ClassPeriod;
 use App\Models\Enrollment;
@@ -100,6 +101,42 @@ class PeriodGradeService
             }
 
             return $posted;
+        });
+    }
+
+    public function submit(ClassPeriod $classPeriod, User $user): int
+    {
+        return DB::transaction(function () use ($classPeriod, $user) {
+            $lockedPeriod = ClassPeriod::query()->lockForUpdate()->findOrFail($classPeriod->id);
+
+            if (! $lockedPeriod->status->isEditable()) {
+                throw new DomainException('This class period can no longer be submitted.');
+            }
+
+            $posted = $this->post($lockedPeriod, $user);
+            $lockedPeriod->update([
+                'status' => ClassPeriodStatus::Submitted,
+                'submitted_at' => now(),
+            ]);
+
+            return $posted;
+        });
+    }
+
+    public function approve(ClassPeriod $classPeriod, User $user): void
+    {
+        DB::transaction(function () use ($classPeriod, $user) {
+            $lockedPeriod = ClassPeriod::query()->lockForUpdate()->findOrFail($classPeriod->id);
+
+            if ($lockedPeriod->status !== ClassPeriodStatus::Submitted) {
+                throw new DomainException('Only submitted class periods can be approved.');
+            }
+
+            $lockedPeriod->update([
+                'status' => ClassPeriodStatus::Approved,
+                'approved_by' => $user->id,
+                'approved_at' => now(),
+            ]);
         });
     }
 

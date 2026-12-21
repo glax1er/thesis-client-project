@@ -62,6 +62,7 @@ export const adminNavGroups: AdminNavGroup[] = [
         tabs: [
             { title: 'Class Offerings', href: classOfferingsIndex().url },
             { title: 'Enrollments', href: enrollmentsIndex().url },
+            { title: 'Term Approvals', href: '/admin/class-periods' },
         ],
     },
     {

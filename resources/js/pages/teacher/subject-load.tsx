@@ -134,6 +134,10 @@ export default function SubjectLoad({
                                         </div>
                                     </dl>
 
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link href={item.summary_url}>Final grade summary</Link>
+                                    </Button>
+
                                     {item.terms.length === 0 ? (
                                         <p className="text-sm text-muted-foreground">
                                             No grading terms are set up for

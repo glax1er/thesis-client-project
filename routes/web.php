@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ClassOfferingController;
+use App\Http\Controllers\Admin\ClassPeriodApprovalController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\GradeComponentController;
 use App\Http\Controllers\Admin\GradeScaleController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\WeightProfileController;
+use App\Http\Controllers\Teacher\ClassSummaryController;
+use App\Http\Controllers\Teacher\PeriodPostController;
 use App\Http\Controllers\Teacher\ScoreController;
 use App\Http\Controllers\Teacher\SubjectLoadController;
 use App\Http\Controllers\Teacher\WorksheetController;
@@ -112,6 +115,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('class-offerings', [ClassOfferingController::class, 'store'])->name('class-offerings.store');
     Route::get('class-offerings/{classOffering}/edit', [ClassOfferingController::class, 'edit'])->name('class-offerings.edit');
     Route::patch('class-offerings/{classOffering}', [ClassOfferingController::class, 'update'])->name('class-offerings.update');
+    Route::get('class-periods', [ClassPeriodApprovalController::class, 'index'])->name('class-periods.index');
+    Route::patch('class-periods/{classPeriod}/approve', [ClassPeriodApprovalController::class, 'approve'])->name('class-periods.approve');
 
     // Enrollments: a student in a section for a semester (status is
     // always 'enrolled' for now). "create" before "{enrollment}" routes.
@@ -188,11 +193,13 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
     Route::get('/', SubjectLoadController::class)->name('home');
 
     Route::get('classes/{classOffering}/terms/{gradingPeriod}', [WorksheetController::class, 'show'])->name('worksheet.show');
+    Route::get('classes/{classOffering}/summary', ClassSummaryController::class)->name('class-summary');
     Route::post('classes/{classOffering}/terms/{gradingPeriod}/columns', [WorksheetController::class, 'storeColumn'])->name('worksheet.columns.store');
     Route::patch('classes/{classOffering}/terms/{gradingPeriod}/columns/{assessmentItem}', [WorksheetController::class, 'updateColumn'])->name('worksheet.columns.update');
     Route::delete('classes/{classOffering}/terms/{gradingPeriod}/columns/{assessmentItem}', [WorksheetController::class, 'destroyColumn'])->name('worksheet.columns.destroy');
 
     Route::post('classes/{classOffering}/terms/{gradingPeriod}/scores', [ScoreController::class, 'store'])->name('worksheet.scores.store');
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/post', PeriodPostController::class)->name('worksheet.post');
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
