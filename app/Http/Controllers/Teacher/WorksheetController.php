@@ -32,7 +32,7 @@ class WorksheetController extends Controller
 {
     public function show(ClassOffering $classOffering, GradingPeriod $gradingPeriod): Response
     {
-        [, $profile] = $this->resolve($classOffering, $gradingPeriod);
+        [$scheme, $profile] = $this->resolve($classOffering, $gradingPeriod);
         $classOffering->load(['subject', 'section', 'semester.schoolYear']);
 
         $header = [
@@ -81,7 +81,8 @@ class WorksheetController extends Controller
             ])
             ->all();
 
-        $results = $period->periodGrades()->get()->map(fn (PeriodGrade $grade) => [
+        $periodGrades = $period->periodGrades()->with('interventions.interventionType')->get();
+        $results = $periodGrades->map(fn (PeriodGrade $grade) => [
             'enrollment_id' => $grade->enrollment_id,
             'initial_grade' => $grade->initial_grade,
             'term_grade' => $grade->total_grade,
@@ -89,6 +90,23 @@ class WorksheetController extends Controller
             'status_label' => $grade->status_label,
             'is_complete' => $this->isComplete($grade),
         ])->values();
+        $statusActions = $scheme->statusRules()
+            ->with(['interventionTypes' => fn ($query) => $query->where('is_active', true)])
+            ->get()
+            ->keyBy('color');
+        $interventions = $periodGrades->mapWithKeys(fn (PeriodGrade $grade) => [
+            $grade->enrollment_id => [
+                'period_grade_id' => $grade->id,
+                'suggestions' => ($statusActions->get($grade->status_color)?->interventionTypes ?? collect())
+                    ->map(fn ($type) => ['id' => $type->id, 'name' => $type->name])
+                    ->values(),
+                'selected' => $grade->interventions->map(fn ($intervention) => [
+                    'intervention_type_id' => $intervention->intervention_type_id,
+                    'name' => $intervention->interventionType->name,
+                    'remarks' => $intervention->remarks,
+                ])->values(),
+            ],
+        ]);
 
         return Inertia::render('teacher/worksheet', [
             'header' => $header,
@@ -97,8 +115,11 @@ class WorksheetController extends Controller
             'storeColumnUrl' => route('teacher.worksheet.columns.store', $params, false),
             'saveScoresUrl' => route('teacher.worksheet.scores.store', $params, false),
             'postUrl' => route('teacher.worksheet.post', $params, false),
+            'interventionSaveUrl' => route('teacher.worksheet.interventions.store', $params, false),
+            'interventionsEditable' => $period->status !== ClassPeriodStatus::Approved,
             'scores' => $scores,
             'results' => $results,
+            'interventions' => $interventions,
             'components' => $profile->components->sortBy('sequence')->values()->map(fn ($component) => [
                 'id' => $component->id,
                 'code' => $component->code,

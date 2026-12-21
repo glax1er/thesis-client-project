@@ -156,6 +156,7 @@ class ClassOfferingController extends Controller
                     'full_name' => $classOffering->teacher->full_name,
                 ] : null,
             ],
+            'statusRulesUrl' => route('admin.class-offerings.status-rules.edit', $classOffering, false),
             'semesters' => $this->semesterOptions(),
             'sections' => $this->sectionOptions(),
             // Keep the current subject selectable even if it was deactivated.

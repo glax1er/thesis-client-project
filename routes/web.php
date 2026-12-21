@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ClassOfferingController;
 use App\Http\Controllers\Admin\ClassPeriodApprovalController;
+use App\Http\Controllers\Admin\ClassStatusRuleController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\GradeComponentController;
 use App\Http\Controllers\Admin\GradeScaleController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\WeightProfileController;
 use App\Http\Controllers\Teacher\ClassSummaryController;
 use App\Http\Controllers\Teacher\PeriodPostController;
 use App\Http\Controllers\Teacher\ScoreController;
+use App\Http\Controllers\Teacher\StudentInterventionController;
 use App\Http\Controllers\Teacher\SubjectLoadController;
 use App\Http\Controllers\Teacher\WorksheetController;
 use Illuminate\Http\Request;
@@ -115,6 +117,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('class-offerings', [ClassOfferingController::class, 'store'])->name('class-offerings.store');
     Route::get('class-offerings/{classOffering}/edit', [ClassOfferingController::class, 'edit'])->name('class-offerings.edit');
     Route::patch('class-offerings/{classOffering}', [ClassOfferingController::class, 'update'])->name('class-offerings.update');
+    Route::get('class-offerings/{classOffering}/status-rules', [ClassStatusRuleController::class, 'edit'])->name('class-offerings.status-rules.edit');
+    Route::patch('class-offerings/{classOffering}/status-rules', [ClassStatusRuleController::class, 'update'])->name('class-offerings.status-rules.update');
     Route::get('class-periods', [ClassPeriodApprovalController::class, 'index'])->name('class-periods.index');
     Route::patch('class-periods/{classPeriod}/approve', [ClassPeriodApprovalController::class, 'approve'])->name('class-periods.approve');
 
@@ -200,6 +204,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 
     Route::post('classes/{classOffering}/terms/{gradingPeriod}/scores', [ScoreController::class, 'store'])->name('worksheet.scores.store');
     Route::post('classes/{classOffering}/terms/{gradingPeriod}/post', PeriodPostController::class)->name('worksheet.post');
+    Route::post('classes/{classOffering}/terms/{gradingPeriod}/interventions', [StudentInterventionController::class, 'store'])->name('worksheet.interventions.store');
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {

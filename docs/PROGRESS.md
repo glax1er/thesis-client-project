@@ -1,7 +1,7 @@
 # SPMS Progress
 
-_Last updated: 2026-12-21 � Phase 3 is complete, including the worksheet grid, term submission/approval, and final-grade summary. Verified with 388 passing tests and 2,697 assertions, `npm run types:check`, `npm run build`, and Pint on changed PHP files.
-Next: Phase 4, intervention column and per-class status-rule overrides. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-21 � Phase 3 was committed as `096e190`. Phase 4 intervention selection and class status-rule overrides are complete. Full verification: 400 tests passed (2,761 assertions), `npm run types:check` clean, `npm run build` succeeded, and Pint passed on changed PHP files.
+Next: Phase 5, notifications (in-app and SMS log driver). The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -21,7 +21,7 @@ The client revised the scope (decisions 11–14): Senior High only, DepEd Order 
 ## Where we are
 
 Exists: full DB schema + models, username login with role redirects, role-middleware groups, admin master-data CRUD (Phase 1), the SHS grading rulebook — schemes/periods/components/weight profiles (Phase 2a) plus transmutation/descriptor scale, status colors, interventions, the DO 015 calculator and the idempotent SHS seeder (Steps A–D) — grading services with tests, starter-kit UI/tests.
-Missing: intervention column + per-class overrides (Phase 4); notifications (Phase 5); student/guardian portals (Phase 6, demo web view per decision 14); attendance (Phase 7); audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
+Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web view per decision 14); attendance (Phase 7); audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
 
 ## Phase checklist
 
@@ -58,6 +58,8 @@ Missing: intervention column + per-class overrides (Phase 4); notifications (Pha
     - [x] Phase 3a-5/6 (2026-12-21): worksheet score grid committed as `c7b7b4f` with changed-cell saving, missing toggles, inline validation errors, keyboard navigation, and server-returned grades/status. User reports manual and automated verification passed. The relative route-prop assertion was corrected.
     - [x] Phase 3b (2026-12-21): teacher POST uses `PeriodGradeService` all-or-nothing submission and marks the period Submitted; the admin Classes group lists submitted terms and supports approval with approver/time. User reports manual and automated verification passed.
     - [x] Phase 3 final-grade summary (2026-12-21): per-class teacher page averages posted term grades, rounds half up to a whole number, labels partial averages Provisional, and has landscape print styling. The provisional average assumption is recorded in `docs/open-questions.md`. Verified with the full test suite, types check, build, and Pint.
+- [x] Phase 4 - Intervention column + per-class status overrides
+    - [x] Phase 4 (2026-12-21): worksheet intervention column shows active status suggestions, selected actions, and per-action remarks. Teacher updates sync atomically and remain allowed while Submitted, then lock on approval. Admin class status screen saves the entire Green/Yellow/Red override set or restores scheme defaults. Verified: 400 tests passed, types check and build succeeded, Pint clean.
 - [ ] Phase 5 — Notifications (in-app + SMS log driver, templates, week-5 check)
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.
 - [ ] Phase 7 — Attendance
@@ -72,4 +74,4 @@ Missing: intervention column + per-class overrides (Phase 4); notifications (Pha
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
 - A task remains unchecked until the required full verification passes and its conventional commit is created.
-- Decisions (21, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.
+- Decisions (22, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

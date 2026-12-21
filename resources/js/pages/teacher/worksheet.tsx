@@ -8,6 +8,7 @@ import type {
     WorksheetColumn,
     WorksheetComponent,
     WorksheetHeader,
+    WorksheetInterventionData,
     WorksheetResult,
     WorksheetScore,
     WorksheetStudent,
@@ -21,10 +22,13 @@ type PageProps = {
     storeColumnUrl?: string;
     saveScoresUrl?: string;
     postUrl?: string;
+    interventionSaveUrl?: string;
+    interventionsEditable?: boolean;
     components?: WorksheetComponent[];
     students?: WorksheetStudent[];
     scores?: Record<string, Cell>;
     results?: WorksheetResult[];
+    interventions?: Record<number, WorksheetInterventionData>;
 };
 
 function cellKey(enrollmentId: number, itemId: number) {
@@ -49,7 +53,34 @@ function ColumnRow({ column, editable }: { column: WorksheetColumn; editable: bo
     </div>;
 }
 
-export default function Worksheet({ header, blocked, period, storeColumnUrl, saveScoresUrl, postUrl, components = [], students = [], scores = {}, results = [] }: PageProps) {
+function InterventionCell({ data, saveUrl, editable }: { data?: WorksheetInterventionData; saveUrl: string; editable: boolean }) {
+    const [selected, setSelected] = useState(data?.selected ?? []);
+    useEffect(() => setSelected(data?.selected ?? []), [data]);
+    if (!data) return <span className="text-muted-foreground">Enter a score first</span>;
+
+    const options = [...data.suggestions, ...selected.filter((item) => !data.suggestions.some((option) => option.id === item.intervention_type_id)).map((item) => ({ id: item.intervention_type_id, name: item.name }))];
+    const changed = JSON.stringify(selected.map(({ intervention_type_id, remarks }) => ({ intervention_type_id, remarks })) .sort((a, b) => a.intervention_type_id - b.intervention_type_id)) !== JSON.stringify(data.selected.map(({ intervention_type_id, remarks }) => ({ intervention_type_id, remarks })).sort((a, b) => a.intervention_type_id - b.intervention_type_id));
+    const toggle = (id: number, name: string, checked: boolean) => setSelected((current) => checked
+        ? [...current, { intervention_type_id: id, name, remarks: null }]
+        : current.filter((item) => item.intervention_type_id !== id));
+
+    return <div className="min-w-56 space-y-2">
+        {options.length === 0 && <p className="text-xs text-muted-foreground">No suggested actions for this status.</p>}
+        {options.map((option) => {
+            const selection = selected.find((item) => item.intervention_type_id === option.id);
+            return <div key={option.id} className="space-y-1">
+                <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={Boolean(selection)} disabled={!editable} onChange={(event) => toggle(option.id, option.name, event.target.checked)} />{option.name}</label>
+                {selection && <Input className="h-8" value={selection.remarks ?? ''} disabled={!editable} aria-label={`${option.name} remarks`} placeholder="Remarks" onChange={(event) => setSelected((current) => current.map((item) => item.intervention_type_id === option.id ? { ...item, remarks: event.target.value || null } : item))} />}
+            </div>;
+        })}
+        <Button type="button" size="sm" variant="outline" disabled={!editable || !changed} onClick={() => router.post(saveUrl, {
+            period_grade_id: data.period_grade_id,
+            items: selected.map(({ intervention_type_id, remarks }) => ({ intervention_type_id, remarks })),
+        }, { preserveScroll: true })}>Save actions</Button>
+    </div>;
+}
+
+export default function Worksheet({ header, blocked, period, storeColumnUrl, saveScoresUrl, postUrl, interventionSaveUrl = '', interventionsEditable = false, components = [], students = [], scores = {}, results = [], interventions = {} }: PageProps) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
     const [values, setValues] = useState<Record<string, Cell>>(scores);
     const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
@@ -116,7 +147,7 @@ export default function Worksheet({ header, blocked, period, storeColumnUrl, sav
                 <div className="overflow-x-auto rounded-md border">
                     <table className="min-w-full border-collapse text-sm">
                         <thead className="bg-muted/70">
-                            <tr><th className="sticky left-0 z-20 min-w-56 border-b bg-muted px-3 py-2 text-left" rowSpan={2}>Student</th>{components.map((component) => <th key={component.id} className="border-b px-3 py-2 text-center" colSpan={Math.max(component.columns.length, 1)}>{component.name} {component.weight}%</th>)}<th className="border-b px-3 py-2" rowSpan={2}>Initial</th><th className="border-b px-3 py-2" rowSpan={2}>Term</th><th className="border-b px-3 py-2" rowSpan={2}>Status</th><th className="border-b px-3 py-2" rowSpan={2}>Completion</th></tr>
+                            <tr><th className="sticky left-0 z-20 min-w-56 border-b bg-muted px-3 py-2 text-left" rowSpan={2}>Student</th>{components.map((component) => <th key={component.id} className="border-b px-3 py-2 text-center" colSpan={Math.max(component.columns.length, 1)}>{component.name} {component.weight}%</th>)}<th className="border-b px-3 py-2" rowSpan={2}>Initial</th><th className="border-b px-3 py-2" rowSpan={2}>Term</th><th className="border-b px-3 py-2" rowSpan={2}>Status</th><th className="border-b px-3 py-2" rowSpan={2}>Completion</th><th className="border-b px-3 py-2" rowSpan={2}>Interventions</th></tr>
                             <tr>{components.flatMap((component) => component.columns.map((column) => <th key={column.id} className="min-w-36 border-b px-2 py-2 text-left"><span className="block">{column.title}</span><span className="font-normal text-muted-foreground">{column.given_on ?? 'No date'} · Max {column.max_score ?? '—'}</span></th>))}</tr>
                         </thead>
                         <tbody>{students.map((student, rowIndex) => {
@@ -134,7 +165,7 @@ export default function Worksheet({ header, blocked, period, storeColumnUrl, sav
                                         {error && <p className="mt-1 max-w-36 text-xs text-red-600">{error}</p>}
                                     </td>;
                                 }))}
-                                <td className="px-3 py-2">{result?.initial_grade ?? '—'}</td><td className="px-3 py-2">{result?.term_grade ?? '—'}</td><td className="px-3 py-2">{result?.status_label ? <Badge variant="outline" className={statusClass}>{result.status_label}</Badge> : '—'}</td><td className="px-3 py-2">{result ? result.is_complete ? 'Complete' : 'Incomplete' : 'Incomplete'}</td>
+                                <td className="px-3 py-2">{result?.initial_grade ?? '—'}</td><td className="px-3 py-2">{result?.term_grade ?? '—'}</td><td className="px-3 py-2">{result?.status_label ? <Badge variant="outline" className={statusClass}>{result.status_label}</Badge> : '—'}</td><td className="px-3 py-2">{result ? result.is_complete ? 'Complete' : 'Incomplete' : 'Incomplete'}</td><td className="px-3 py-2 align-top"><InterventionCell data={interventions[student.enrollment_id]} saveUrl={interventionSaveUrl} editable={interventionsEditable} /></td>
                             </tr>;
                         })}</tbody>
                     </table>

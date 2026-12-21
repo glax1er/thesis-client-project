@@ -66,3 +66,6 @@ Client/developer decisions — changing one means editing this file first, then 
 
 21. **Teachers submit a term only when every enrolled student has a complete result. Submission posts all results and marks the class period Submitted in one transaction. Admins approve submitted periods, recording who approved and when; approval locks the period.**
     Because a term must not become official for only some students, and approval creates the read-only boundary required by decision 8.
+
+22. **Teachers can select active status-suggested intervention types and record remarks per student and action. Intervention choices remain editable after submission until the class period is approved.**
+    Because an intervention is a support plan attached to a student's result, and teachers need to refine that plan until approval makes the period read-only.

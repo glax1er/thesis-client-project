@@ -35,6 +35,12 @@ export type WorksheetResult = {
     is_complete: boolean;
 };
 
+export type WorksheetInterventionData = {
+    period_grade_id: number;
+    suggestions: { id: number; name: string }[];
+    selected: { intervention_type_id: number; name: string; remarks: string | null }[];
+};
+
 export type WorksheetHeader = {
     subject: string;
     section: string;

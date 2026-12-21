@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import ClassOfferingController from '@/actions/App/Http/Controllers/Admin/ClassOfferingController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -20,6 +20,7 @@ const selectClassName =
 
 type EditProps = {
     classOffering: ClassOfferingSummary;
+    statusRulesUrl: string;
     semesters: SemesterOption[];
     sections: SectionOption[];
     subjects: SubjectOption[];
@@ -30,6 +31,7 @@ type EditProps = {
 
 export default function Edit({
     classOffering,
+    statusRulesUrl,
     semesters,
     sections,
     subjects,
@@ -48,6 +50,10 @@ export default function Edit({
                     title={`${classOffering.subject.code} — ${classOffering.subject.title}`}
                     description={`${classOffering.section.code} · ${classOffering.semester.name} (${classOffering.semester.school_year_name})`}
                 />
+
+                <Button variant="outline" asChild>
+                    <Link href={statusRulesUrl}>Class status colors</Link>
+                </Button>
 
                 <section className="space-y-6">
                     <Heading variant="small" title="Offering details" />
