@@ -2,7 +2,6 @@
 
 namespace App\Concerns;
 
-use App\Enums\ClassPeriodStatus;
 use App\Models\ClassOffering;
 use App\Models\ClassPeriod;
 use App\Models\GradingPeriod;

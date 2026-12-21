@@ -12,6 +12,8 @@ use App\Models\ClassPeriod;
 use App\Models\Enrollment;
 use App\Models\GradingPeriod;
 use App\Models\GradingScheme;
+use App\Models\PeriodGrade;
+use App\Models\Score;
 use App\Models\WeightProfile;
 use App\Services\Grading\PeriodGradeService;
 use Illuminate\Http\RedirectResponse;
@@ -68,11 +70,33 @@ class WorksheetController extends Controller
 
         $params = [$classOffering, $gradingPeriod];
 
+        $scores = Score::query()
+            ->whereIn('assessment_item_id', $period->assessmentItems()->select('id'))
+            ->get()
+            ->mapWithKeys(fn (Score $score) => [
+                "{$score->enrollment_id}-{$score->assessment_item_id}" => [
+                    'raw_score' => $score->raw_score,
+                    'is_missing' => (bool) $score->is_missing,
+                ],
+            ])
+            ->all();
+
+        $results = $period->periodGrades()->get()->map(fn (PeriodGrade $grade) => [
+            'enrollment_id' => $grade->enrollment_id,
+            'initial_grade' => $grade->initial_grade,
+            'term_grade' => $grade->total_grade,
+            'status_color' => $grade->status_color,
+            'status_label' => $grade->status_label,
+            'is_complete' => $this->isComplete($grade),
+        ])->values();
+
         return Inertia::render('teacher/worksheet', [
             'header' => $header,
             'blocked' => null,
             'period' => ['status' => $period->status->value, 'editable' => $period->status->isEditable()],
-            'storeColumnUrl' => route('teacher.worksheet.columns.store', $params, false),
+            'saveScoresUrl' => route('teacher.worksheet.scores.store', $params, false),
+            'scores' => $scores,
+            'results' => $results,
             'components' => $profile->components->sortBy('sequence')->values()->map(fn ($component) => [
                 'id' => $component->id,
                 'code' => $component->code,
@@ -220,5 +244,14 @@ class WorksheetController extends Controller
         if ($period->periodGrades()->exists()) {
             app(PeriodGradeService::class)->recomputeAll($period);
         }
+    }
+
+    /** A result is complete only when every component has a percent and nothing is pending. */
+    private function isComplete(PeriodGrade $grade): bool
+    {
+        $rows = collect($grade->breakdown ?? []);
+
+        return $rows->isNotEmpty()
+            && $rows->every(fn ($row) => ($row['percent'] ?? null) !== null && ($row['pending'] ?? 1) === 0);
     }
 }

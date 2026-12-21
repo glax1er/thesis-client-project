@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Teacher;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Gate;
 
 class SaveScoresRequest extends FormRequest
 {

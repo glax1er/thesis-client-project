@@ -54,6 +54,7 @@ Missing: faculty worksheets (Phase 3), intervention column + per-class overrides
     - [x] Phase 3a-1 (2026-12-18): decisions 15-19, `ClassPeriodStatus::isEditable()`, `PeriodGradeService` refuses non-editable periods, `ClassOfferingPolicy::teach`, idempotent `DemoSeeder` + `docs/demo-accounts.md`.
     - [x] Phase 3a-2 (2026-12-18): teacher subject-load home (`/teacher`): semester filter, class cards, student counts, per-term status badges. Term links point at the worksheet route built in 3a-3.
     - [x] Phase 3a-3: worksheet backend (lazy class period, column add/edit/remove, plain page)
+    - [x] Phase 3a-4: score saving endpoint, results and scores props
 - [ ] Phase 4 — Intervention column + per-class status overrides
 - [ ] Phase 5 — Notifications (in-app + SMS log driver, templates, week-5 check)
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.

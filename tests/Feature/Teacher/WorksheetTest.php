@@ -1,18 +1,12 @@
 <?php
 
 use App\Enums\ClassPeriodStatus;
-use App\Models\ClassOffering;
 use App\Models\ClassPeriod;
 use App\Models\Enrollment;
 use App\Models\GradeComponent;
-use App\Models\GradingPeriod;
-use App\Models\GradingScheme;
 use App\Models\Score;
-use App\Models\Semester;
-use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
-use App\Models\WeightProfile;
 use Inertia\Testing\AssertableInertia as Assert;
 
 require_once __DIR__.'/../../Helpers/worksheet.php';
