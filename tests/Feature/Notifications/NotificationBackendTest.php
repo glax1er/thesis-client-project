@@ -130,17 +130,17 @@ it('records sms errors and marks a delivery failed after retries are exhausted',
 it('dispatches term submitted only after a successful submit and not for incomplete grades', function () {
     $world = calculatorWorld();
     calculatorUniformScores($world, '90');
-    Event::fake([TermSubmitted::class]);
-    app(PeriodGradeService::class)->submit($world['classPeriod'], User::factory()->create());
-    Event::assertDispatched(TermSubmitted::class);
+    Event::fakeFor(function () use ($world) {
+        app(PeriodGradeService::class)->submit($world['classPeriod'], User::factory()->create());
+        Event::assertDispatched(TermSubmitted::class);
+    }, [TermSubmitted::class]);
 
-    Event::swap(app('events'));
     $incomplete = calculatorWorld();
-    Event::fake([TermSubmitted::class]);
-    expect(fn () => app(PeriodGradeService::class)->submit($incomplete['classPeriod'], User::factory()->create()))
-        ->toThrow(IncompleteGradesException::class);
-    Event::assertNotDispatched(TermSubmitted::class);
-    Event::swap(app('events'));
+    Event::fakeFor(function () use ($incomplete) {
+        expect(fn () => app(PeriodGradeService::class)->submit($incomplete['classPeriod'], User::factory()->create()))
+            ->toThrow(IncompleteGradesException::class);
+        Event::assertNotDispatched(TermSubmitted::class);
+    }, [TermSubmitted::class]);
 });
 
 it('keeps a successful submission when its notification listener fails', function () {
@@ -149,8 +149,7 @@ it('keeps a successful submission when its notification listener fails', functio
     MessageTemplate::create(['event' => 'term_posted', 'channel' => 'in_app', 'title' => '{term}', 'body' => '{student_name}']);
     Log::shouldReceive('error')->atLeast()->once();
 
-    $listener = new SendTermNotifications;
-    $listener->handle(new TermSubmitted($world['classPeriod']), new class extends NotificationService
+    $listener = new SendTermNotifications(new class extends NotificationService
     {
         public function __construct() {}
 
@@ -159,6 +158,7 @@ it('keeps a successful submission when its notification listener fails', functio
             throw new RuntimeException('notification failure');
         }
     });
+    $listener->handle(new TermSubmitted($world['classPeriod']));
 
     expect($world['classPeriod']->fresh()->status)->toBe(ClassPeriodStatus::Draft);
     app(PeriodGradeService::class)->submit($world['classPeriod'], User::factory()->create());
@@ -182,7 +182,6 @@ it('runs notifications and sms to completion with the sync queue', function () {
     $world['enrollment']->student->update(['contact_no' => '09171234567']);
     (new NotificationTemplateSeeder)->run();
     app(PeriodGradeService::class)->submit($world['classPeriod'], User::factory()->create());
-    app(NotificationService::class)->notifyTermPosted($world['classPeriod']);
 
     expect(UserNotification::count())->toBe(1)
         ->and(NotificationDelivery::where('channel', 'sms')->first()->status)->toBe(NotificationDeliveryStatus::Sent);

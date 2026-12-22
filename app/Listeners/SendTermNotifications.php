@@ -12,10 +12,12 @@ class SendTermNotifications implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function handle(TermSubmitted $event, NotificationService $notifications): void
+    public function __construct(private NotificationService $notifications) {}
+
+    public function handle(TermSubmitted $event): void
     {
         try {
-            $notifications->notifyTermPosted($event->classPeriod);
+            $this->notifications->notifyTermPosted($event->classPeriod);
         } catch (Throwable $exception) {
             report($exception);
         }
