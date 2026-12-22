@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { AttendanceSummary } from '@/types/attendance';
 
 export function AttendanceSummaryTable({ rows }: { rows: AttendanceSummary[] }) {
@@ -22,9 +23,11 @@ export function AttendanceSummaryTable({ rows }: { rows: AttendanceSummary[] }) 
 }
 
 export function AttendanceMonthSelector({ month, action }: { month: string; action: string }) {
+    const id = useId();
+
     return <form method="get" action={action} className="flex flex-wrap items-end gap-3">
-        <label className="grid gap-1 text-sm font-medium" htmlFor="attendance-month">Month
-            <input id="attendance-month" name="month" type="month" value={month} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-9 rounded-md border border-input bg-background px-3" />
+        <label className="grid gap-1 text-sm font-medium" htmlFor={id}>Month
+            <input id={id} name="month" type="month" value={month} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-9 rounded-md border border-input bg-background px-3" />
         </label>
         <noscript><button className="h-9 rounded-md border px-3 text-sm">Show month</button></noscript>
     </form>;

@@ -243,3 +243,39 @@ it('seeds ten school days of attendance idempotently', function () {
     expect($count)->toBeGreaterThanOrEqual(80)
         ->and(AttendanceRecord::count())->toBe($count);
 });
+
+it('keeps a stored remark when a status change does not send one', function () {
+    $world = attendanceWorld();
+    $date = Carbon::parse('2026-06-10');
+    $service = app(AttendanceService::class);
+    $row = ['enrollment_id' => $world['enrollment']->id];
+
+    $service->record($world['offering'], $date, [$row + ['status' => 'absent', 'remarks' => 'Clinic']], $world['teacher']->user);
+    $service->record($world['offering'], $date, [$row + ['status' => 'excused']], $world['teacher']->user);
+
+    expect(AttendanceRecord::first()->remarks)->toBe('Clinic');
+});
+
+it('still lists a deactivated linked child for the guardian, without attendance', function () {
+    $world = attendanceWorld();
+    $child = $world['enrollment']->student;
+    $child->update(['is_active' => false]);
+    $guardian = Guardian::factory()->create();
+    $guardian->students()->attach($child->id);
+
+    $this->actingAs($guardian->user)
+        ->get(route('guardian.home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('students', 1)
+            ->has('students.0.attendance', 0));
+});
+
+it('forbids another teacher from saving or summarizing attendance', function () {
+    $world = attendanceWorld();
+    $other = Teacher::factory()->create();
+
+    $this->actingAs($other->user)
+        ->post(route('teacher.attendance.store', $world['offering']), ['date' => today()->toDateString(), 'rows' => []])
+        ->assertForbidden();
+    $this->actingAs($other->user)->get(route('teacher.attendance.summary', $world['offering']))->assertForbidden();
+});

@@ -34,11 +34,17 @@ class AttendanceService
                     continue;
                 }
 
-                AttendanceRecord::query()->updateOrCreate($key, [
+                $values = [
                     'status' => AttendanceStatus::from($row['status']),
-                    'remarks' => $row['remarks'] ?? null,
                     'recorded_by' => $by->id,
-                ]);
+                ];
+
+                // Keep a stored remark when the caller does not send one.
+                if (array_key_exists('remarks', $row)) {
+                    $values['remarks'] = $row['remarks'];
+                }
+
+                AttendanceRecord::query()->updateOrCreate($key, $values);
             }
         });
     }

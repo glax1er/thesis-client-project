@@ -75,6 +75,5 @@ Missing: attendance (Phase 7); audit log + hardening (Phase 8); deployment docs 
 - Business logic in services (reusable by a future `/api` + Sanctum layer). Web app only for now.
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
-
-php artisan test tests/Feature/Attendance/AttendanceTest.php- A task remains unchecked until the required full verification passes and its conventional commit is created.
+- A task remains unchecked until the required full verification passes and its conventional commit is created.
 - Decisions (26, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Enums\EnrollmentStatus;
 use App\Enums\AttendanceStatus;
+use App\Enums\EnrollmentStatus;
 use App\Enums\UserRole;
 use App\Enums\YearLevel;
-use App\Models\ClassOffering;
 use App\Models\AttendanceRecord;
+use App\Models\ClassOffering;
 use App\Models\Enrollment;
 use App\Models\Guardian;
 use App\Models\SchoolYear;
@@ -18,8 +18,8 @@ use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Models\WeightProfile;
-use Illuminate\Database\Seeder;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**

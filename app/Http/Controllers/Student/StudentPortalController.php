@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
-use App\Services\Portals\ReadOnlyGradePortalService;
 use App\Services\Attendance\AttendanceService;
+use App\Services\Portals\ReadOnlyGradePortalService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;

@@ -3,10 +3,10 @@
 namespace App\Services\Portals;
 
 use App\Enums\EnrollmentStatus;
+use App\Models\Enrollment;
 use App\Models\Guardian;
 use App\Models\PeriodGrade;
 use App\Models\Student;
-use App\Models\Enrollment;
 use App\Services\Attendance\AttendanceService;
 use Carbon\Carbon;
 
@@ -50,7 +50,6 @@ class ReadOnlyGradePortalService
     public function attendanceForGuardian(Guardian $guardian, Carbon $month, AttendanceService $attendance): array
     {
         return $guardian->students()
-            ->where('students.is_active', true)
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->get()
