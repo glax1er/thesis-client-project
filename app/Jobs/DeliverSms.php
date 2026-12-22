@@ -34,7 +34,8 @@ class DeliverSms implements ShouldQueue
 
         $delivery->increment('attempts');
         try {
-            $template = MessageTemplate::query()->where('event', 'term_posted')->where('channel', 'sms')->where('is_active', true)->firstOrFail();
+            $event = $delivery->userNotification->data['event'] ?? 'term_posted';
+            $template = MessageTemplate::query()->where('event', $event)->where('channel', 'sms')->where('is_active', true)->firstOrFail();
             $gateway->send($delivery->destination ?? '', $renderer->render($template->body, $delivery->userNotification->data['template_values'] ?? []));
             $delivery->forceFill(['status' => NotificationDeliveryStatus::Sent, 'sent_at' => now(), 'last_error' => null])->save();
         } catch (Throwable $exception) {

@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-22. Phase 5a notification backend implemented and manually verified. Verified 421 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed with 440 project-wide diagnostics, including legacy findings. Next: Phase 5b week-5 notification check. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-22. Phase 5a notifications and Phase 5b week-5 warning were manually verified. Full verification: 428 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 6 student and guardian read-only portals. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -59,7 +59,9 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
 - [x] Phase 4 - Intervention column + per-class status overrides
     - [x] Phase 4 (2026-12-21): worksheet intervention column shows active status suggestions, selected actions, and per-action remarks. Teacher updates sync atomically and remain allowed while Submitted, then lock on approval. Admin class status screen saves the entire Green/Yellow/Red override set or restores scheme defaults. Verified: 400 tests passed, types check and build succeeded, Pint clean.
 - [x] Phase 5a — Notification backend (project tables, post-submit in-app/SMS, log gateway, seeded templates, retry job)
-- [ ] Phase 5b — Week-5 notification check
+- [x] Phase 5b — Week-5 notification check
+    - Daily `notifications:week-warning` command and 08:00 schedule check first grading periods in current semesters after day 28, requiring two counted items and an untransmuted initial grade below 75. Notifications go to active students and linked active guardians with per-student/subject/term dedupe. Verified: 428 tests, Pint, TypeScript check, production build, and manual run. TablePlus showed in-app records and delivery states; the SMS log showed the valid guardian destination.
+    - Manual check: seed templates with `php artisan db:seed --class=NotificationTemplateSeeder`, run `php artisan notifications:week-warning`, then use `php artisan queue:work` to deliver queued SMS through the configured driver. The scheduler runs this command daily at 08:00 when Laravel's scheduler is running.
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.
 - [ ] Phase 7 — Attendance
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)

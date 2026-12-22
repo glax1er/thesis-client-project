@@ -49,6 +49,12 @@ Format per question:
 - **Assumed for now:** Phase 5a sends only to active linked student and guardian profiles with a valid stored phone number. Explicit consent tracking is not implemented until the school defines its consent policy.
 - **Decided:**
 
+## How should the week-5 grade warning be calculated?
+
+- **Why it matters:** The early warning threshold determines which students and families receive an alert before the first term is complete.
+- **Assumed for now:** Starting 28 days after the current semester begins, check the first grading period. Warn when at least two assessment items have counted scores and the untransmuted initial percentage is below 75. Send one warning per student, subject, and term to the student and active linked guardians. The daily command catches up if it was not run exactly on day 28.
+- **Decided:**
+
 ## Can an admin reset the password of a deactivated student?
 
 - **Why it matters:** A deactivated student's login is disabled (decision 3), so a reset has no effect until reactivation; it may be friendlier to allow it so reactivation is one click.
