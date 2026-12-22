@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-22. Phase 5a notification backend implemented. Verified 421 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed with 440 project-wide diagnostics, including legacy findings. Next: Phase 5b student and guardian access. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-22. Phase 5a notification backend implemented and manually verified. Verified 421 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed with 440 project-wide diagnostics, including legacy findings. Next: Phase 5b week-5 notification check. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -59,7 +59,7 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
 - [x] Phase 4 - Intervention column + per-class status overrides
     - [x] Phase 4 (2026-12-21): worksheet intervention column shows active status suggestions, selected actions, and per-action remarks. Teacher updates sync atomically and remain allowed while Submitted, then lock on approval. Admin class status screen saves the entire Green/Yellow/Red override set or restores scheme defaults. Verified: 400 tests passed, types check and build succeeded, Pint clean.
 - [x] Phase 5a — Notification backend (project tables, post-submit in-app/SMS, log gateway, seeded templates, retry job)
-- [ ] Phase 5b — Student/guardian access and week-5 notification checks
+- [ ] Phase 5b — Week-5 notification check
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.
 - [ ] Phase 7 — Attendance
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
