@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-22. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 7 attendance. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-22. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 8 audit log and hardening. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -64,7 +64,8 @@ Missing: attendance (Phase 7); audit log + hardening (Phase 8); deployment docs 
     - Manual check: seed templates with `php artisan db:seed --class=NotificationTemplateSeeder`, run `php artisan notifications:week-warning`, then use `php artisan queue:work` to deliver queued SMS through the configured driver. The scheduler runs this command daily at 08:00 when Laravel's scheduler is running.
 - [x] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel.
     - StudentPortalController and GuardianPortalController use ReadOnlyGradePortalService, StudentPolicy and GuardianPolicy. Student and guardian home pages display approved term grades, and guardian data is limited to linked students. Four portal tests added. Verified 432 tests, Pint, TypeScript check, production build, and manual review.
-- [ ] Phase 7 — Attendance (implementation in progress; automated verification pending because PHP 8.4 and Node/npm are unavailable in this environment)
+- [x] Phase 7 — Attendance
+    - AttendanceService, teacher attendance pages, student and guardian portals, demo data. Verified: 446 tests passed, TypeScript check, production build, Pint, and manual review.
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
