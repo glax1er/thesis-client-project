@@ -190,7 +190,7 @@ Format per question:
 ## Is the final grade (average of the three term grades) shown to parents?
 
 - **Why it matters:** Parent-facing screens (Phase 6 demo web view, later the Android app) need to know whether to display a final grade, term grades only, or both.
-- **Assumed for now:** The teacher class summary displays the calculated final grade. Student and guardian views do not exist yet, so parent visibility remains undecided. Code: `ClassFinalGradeService` and the teacher `class-summary` page.
+- **Assumed for now:** The teacher class summary displays the calculated final grade. The Phase 6 demo portal shows approved term grades only and omits final and provisional averages until parent visibility is decided. Submitted but unapproved grades are hidden.
 - **Decided:**
 
 ## After a term is posted, how does a teacher correct a grade?

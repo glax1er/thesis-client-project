@@ -8,6 +8,11 @@ use App\Models\User;
 
 class StudentPolicy
 {
+    public function viewPortal(User $user, Student $student): bool
+    {
+        return $user->role === UserRole::Student && $user->id === $student->user_id;
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->role === UserRole::Admin;

@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\WeightProfileController;
+use App\Http\Controllers\Guardian\GuardianPortalController;
+use App\Http\Controllers\Student\StudentPortalController;
 use App\Http\Controllers\Teacher\ClassSummaryController;
 use App\Http\Controllers\Teacher\PeriodPostController;
 use App\Http\Controllers\Teacher\ScoreController;
@@ -208,11 +210,11 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
-    Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Student']))->name('home');
+    Route::get('/', StudentPortalController::class)->name('home');
 });
 
 Route::middleware(['auth', 'role:guardian'])->prefix('guardian')->name('guardian.')->group(function () {
-    Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Parent']))->name('home');
+    Route::get('/', GuardianPortalController::class)->name('home');
 });
 
 require __DIR__.'/settings.php';

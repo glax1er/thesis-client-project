@@ -8,6 +8,11 @@ use App\Models\User;
 
 class GuardianPolicy
 {
+    public function viewPortal(User $user, Guardian $guardian): bool
+    {
+        return $user->role === UserRole::Guardian && $user->id === $guardian->user_id;
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->role === UserRole::Admin;

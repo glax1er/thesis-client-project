@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Guardian;
+use App\Models\Student;
 use App\Models\User;
 
 it('sends each role to its own home', function (UserRole $role) {
@@ -17,8 +19,8 @@ it('keeps a teacher out of admin pages', function () {
 });
 
 it('keeps students and guardians out of each other\'s pages', function () {
-    $student = User::factory()->create(['role' => UserRole::Student]);
-    $guardian = User::factory()->create(['role' => UserRole::Guardian]);
+    $student = Student::factory()->create()->user;
+    $guardian = Guardian::factory()->create()->user;
 
     $this->actingAs($student)->get('/student')->assertOk();
     $this->actingAs($student)->get('/guardian')->assertForbidden();
