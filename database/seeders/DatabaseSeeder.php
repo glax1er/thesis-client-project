@@ -30,6 +30,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call(SchemeSeeder::class);
 
+        $this->call(NotificationTemplateSeeder::class);
+
         $this->call(DemoSeeder::class);
     }
 }

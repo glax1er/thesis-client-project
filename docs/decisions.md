@@ -69,3 +69,15 @@ Client/developer decisions — changing one means editing this file first, then 
 
 22. **Teachers can select active status-suggested intervention types and record remarks per student and action. Intervention choices remain editable after submission until the class period is approved.**
     Because an intervention is a support plan attached to a student's result, and teachers need to refine that plan until approval makes the period read-only.
+
+23. **Notifications use project-owned `user_notifications`, `notification_deliveries`, and `message_templates` tables.**
+    Because each channel needs its own status, retry history, and deduplication behavior.
+
+24. **Term notifications are created only after `PeriodGradeService::submit()` commits. Notification failures never undo or fail a submission.**
+    Because a successful grade submission must remain committed even when a delivery channel is unavailable.
+
+25. **SMS delivery uses the `SmsGateway` contract, with the `log` driver as the default, no real credentials in the repository, and queued delivery configured for three tries.**
+    Because the project can exercise its delivery workflow without selecting or exposing a production SMS provider.
+
+26. **Message templates are admin-editable database rows with an explicit allowlist of placeholders and seeded defaults.**
+    Because school wording can change while rendering remains constrained to the supported notification data.

@@ -19,10 +19,34 @@ Format per question:
 - **Assumed for now:** Only `enrolled` exists; no other statuses invented. Code comment: `ASSUMPTION:` in `app/Enums/EnrollmentStatus.php`.
 - **Decided:**
 
-## SMS provider and credentials (Phase 5)?
+## SMS provider, costs, and credentials (Phase 5)?
 
-- **Why it matters:** Notification deliveries need a real gateway later; for now the design uses an SMS gateway interface with a log driver and no real credentials.
+- **Why it matters:** Notification deliveries need a real gateway and budget later; for now the design uses an SMS gateway interface with a log driver and no real credentials.
 - **Assumed for now:** Log driver only; provider chosen before Phase 5 implementation.
+- **Decided:**
+
+## Should students also receive SMS notifications?
+
+- **Why it matters:** Students have account notifications and may have phone numbers, while guardian contact details are also available.
+- **Assumed for now:** Phase 5a sends in-app notifications to both students and active linked guardians. SMS recipients are the student and active linked guardians when a valid phone number is available, per the Phase 5a task.
+- **Decided:**
+
+## Should guardians receive one SMS per subject or a daily digest?
+
+- **Why it matters:** A student may have several class terms posted close together, which can create multiple messages to the same guardian.
+- **Assumed for now:** Send one SMS per recipient and posted term result. No digest aggregation is implemented in Phase 5a.
+- **Decided:**
+
+## What language should notification messages use?
+
+- **Why it matters:** Students and guardians need messages they can understand, and the current user profiles do not store a language preference.
+- **Assumed for now:** Seeded default templates use English. No per-user language selection is implemented in Phase 5a.
+- **Decided:**
+
+## What privacy consent is required for SMS notifications?
+
+- **Why it matters:** SMS includes student grade and status information sent to phone numbers stored on student and guardian profiles.
+- **Assumed for now:** Phase 5a sends only to active linked student and guardian profiles with a valid stored phone number. Explicit consent tracking is not implemented until the school defines its consent policy.
 - **Decided:**
 
 ## Can an admin reset the password of a deactivated student?
@@ -182,3 +206,11 @@ Format per question:
 - **Decided:**
 
 ## _(more questions as they surface during phases)_
+
+## SMS recipients and consent
+
+- Should students also receive SMS alerts? Phase 5a currently sends to active student accounts and active linked guardians.
+- Should SMS be sent once per subject result or consolidated into a daily digest? Phase 5a sends one per posted subject result.
+- Which SMS provider should be selected, and what is its expected cost? Phase 5a uses only the log driver.
+- Which language should notification templates use? Phase 5a seeds English defaults.
+- What privacy consent and opt-out rules should apply before enabling a real provider? Phase 5a records no consent; a real gateway must wait for a school-approved policy.

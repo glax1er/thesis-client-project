@@ -1,7 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-21 � Phase 3 was committed as `096e190`. Phase 4 intervention selection and class status-rule overrides are complete. Full verification: 400 tests passed (2,761 assertions), `npm run types:check` clean, `npm run build` succeeded, and Pint passed on changed PHP files.
-Next: Phase 5, notifications (in-app and SMS log driver). The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-22. Phase 5a notification backend implemented. Verified 421 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed with 440 project-wide diagnostics, including legacy findings. Next: Phase 5b student and guardian access. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -26,7 +25,6 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
 ## Phase checklist
 
 - [x] Phase 0 — Cleanup and docs (done 2026-12-13)
-- [x] Phase 3a-4: Save scores with validate/editable logic, compose period results, return draft-back flow
     - New migration `2026_12_13_131910_phase0_cleanup`: unique `(grading_scheme_id, min_score)` + `(class_offering_id, min_score)`; `restrictOnDelete` on `posted_by`/`approved_by`/`recorded_by`; `guardians.is_active`.
     - `ClassOffering::effectiveWeightProfile()` scheme-match guard; `EnrollmentStatus` enum + cast (single case `enrolled` — ASSUMPTION, see open-questions); Guardian `is_active` fillable+cast.
     - Dead auth pages were already gone; dead tests (`RegistrationTest`, `PasswordResetTest`, `EmailVerificationTest`, `VerificationNotificationTest`) deleted 2026-12-13 (commit `deleted test files`).
@@ -74,4 +72,4 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
 - A task remains unchecked until the required full verification passes and its conventional commit is created.
-- Decisions (22, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.
+- Decisions (26, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

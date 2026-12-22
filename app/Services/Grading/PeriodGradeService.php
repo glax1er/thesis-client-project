@@ -3,6 +3,7 @@
 namespace App\Services\Grading;
 
 use App\Enums\ClassPeriodStatus;
+use App\Events\TermSubmitted;
 use App\Exceptions\IncompleteGradesException;
 use App\Models\ClassPeriod;
 use App\Models\Enrollment;
@@ -10,6 +11,7 @@ use App\Models\PeriodGrade;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class PeriodGradeService
 {
@@ -63,7 +65,7 @@ class PeriodGradeService
     {
         $this->assertNotLocked($classPeriod);
 
-        return DB::transaction(function () use ($classPeriod, $user) {
+        $posted = DB::transaction(function () use ($classPeriod, $user) {
             $results = [];
             $incomplete = [];
 
@@ -102,6 +104,14 @@ class PeriodGradeService
 
             return $posted;
         });
+
+        try {
+            TermSubmitted::dispatch($classPeriod->fresh());
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return $posted;
     }
 
     public function submit(ClassPeriod $classPeriod, User $user): int
