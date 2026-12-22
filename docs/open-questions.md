@@ -55,6 +55,42 @@ Format per question:
 - **Assumed for now:** Starting 28 days after the current semester begins, check the first grading period. Warn when at least two assessment items have counted scores and the untransmuted initial percentage is below 75. Send one warning per student, subject, and term to the student and active linked guardians. The daily command catches up if it was not run exactly on day 28.
 - **Decided:**
 
+## Should attendance be recorded per subject or by homeroom?
+
+- **Why it matters:** Per-subject marking can produce several marks per student per day, while homeroom marking has one daily record.
+- **Assumed for now:** Per class offering and subject, according to decision 27.
+- **Decided:**
+
+## How should late and excused attendance affect the monthly rate?
+
+- **Why it matters:** Schools may count late and excused days differently when reporting attendance.
+- **Assumed for now:** Late counts as present; excused is excluded from both numerator and denominator, according to decision 28.
+- **Decided:**
+
+## Should an absence send an immediate guardian alert?
+
+- **Why it matters:** An alert changes the timing and volume of guardian messages and could require notification preferences.
+- **Assumed for now:** No immediate alert. Monthly summary only.
+- **Decided:**
+
+## Are weekends or holidays blocked for attendance entry?
+
+- **Why it matters:** The current school calendar has no holiday or class-day model.
+- **Assumed for now:** No weekends or holidays are blocked.
+- **Decided:**
+
+## Should attendance records become locked after a time limit?
+
+- **Why it matters:** Corrections may be needed later, but unrestricted edits weaken auditability.
+- **Assumed for now:** No attendance lock until a school policy is supplied, according to decision 29.
+- **Decided:**
+
+## Should monthly attendance summaries be added to term notification text?
+
+- **Why it matters:** Combining attendance and grades changes notification content and may expose more student information in SMS.
+- **Assumed for now:** Keep monthly attendance summaries separate from term notifications.
+- **Decided:**
+
 ## Can an admin reset the password of a deactivated student?
 
 - **Why it matters:** A deactivated student's login is disabled (decision 3), so a reset has no effect until reactivation; it may be friendlier to allow it so reactivation is one click.
@@ -209,6 +245,36 @@ Format per question:
 
 - **Why it matters:** If SHS subjects are semestral, a class offering would use only some terms.
 - **Assumed for now:** Every class offering uses all top-level periods of its scheme. ASSUMPTION; no semester-specific logic.
+- **Decided:**
+
+## Attendance: per subject class or homeroom?
+- **Why it matters:** Phase 7 records attendance against each class offering; the school may instead expect one homeroom register.
+- **Assumed for now:** Per class offering, as recorded in decision 27.
+- **Decided:**
+
+## Attendance: how do late and excused marks affect the rate?
+- **Why it matters:** Rate calculation needs a consistent numerator and denominator.
+- **Assumed for now:** Late counts with present; excused is excluded from both, as recorded in decision 28.
+- **Decided:**
+
+## Should an absence immediately alert a guardian?
+- **Why it matters:** Immediate alerts add notification volume and require delivery behavior for each mark.
+- **Assumed for now:** No immediate alert; monthly summary only.
+- **Decided:**
+
+## Are weekends or holidays blocked for attendance?
+- **Why it matters:** Calendar rules can restrict which dates teachers may mark.
+- **Assumed for now:** Weekends and holidays are not blocked by the application.
+- **Decided:**
+
+## Should attendance records lock after a number of days?
+- **Why it matters:** Late corrections may need an approval or audit workflow.
+- **Assumed for now:** No lock; teachers can edit any non-future date (decision 29).
+- **Decided:**
+
+## Should a monthly attendance summary be added to term notification text?
+- **Why it matters:** It would combine attendance reporting with the existing term grade notification.
+- **Assumed for now:** No; Phase 7 sends no notifications.
 - **Decided:**
 
 ## _(more questions as they surface during phases)_

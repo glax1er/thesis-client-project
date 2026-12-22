@@ -3,9 +3,11 @@
 namespace Database\Seeders;
 
 use App\Enums\EnrollmentStatus;
+use App\Enums\AttendanceStatus;
 use App\Enums\UserRole;
 use App\Enums\YearLevel;
 use App\Models\ClassOffering;
+use App\Models\AttendanceRecord;
 use App\Models\Enrollment;
 use App\Models\Guardian;
 use App\Models\SchoolYear;
@@ -17,6 +19,7 @@ use App\Models\Teacher;
 use App\Models\User;
 use App\Models\WeightProfile;
 use Illuminate\Database\Seeder;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -83,6 +86,7 @@ class DemoSeeder extends Seeder
             return $student;
         });
 
+        $offerings = [];
         foreach ([
             ['demoparent1', 'Demo Parent One', [0, 1], 'Mother'],
             ['demoparent2', 'Demo Parent Two', [2], 'Father'],
@@ -111,10 +115,41 @@ class DemoSeeder extends Seeder
                 ['title' => $title, 'is_active' => true, 'weight_profile_id' => $profile->id]
             );
 
-            ClassOffering::firstOrCreate(
+            $offerings[$code] = ClassOffering::firstOrCreate(
                 ['semester_id' => $semester->id, 'section_id' => $section->id, 'subject_id' => $subject->id],
                 ['teacher_id' => $teacher->id, 'room' => $room]
             );
+        }
+
+        $schoolDays = [];
+        $day = Carbon::today();
+        while (count($schoolDays) < 10) {
+            if (! $day->isWeekend()) {
+                $schoolDays[] = $day->copy();
+            }
+            $day->subDay();
+        }
+        $schoolDays = array_reverse($schoolDays);
+        $statusPattern = [
+            AttendanceStatus::Present, AttendanceStatus::Present, AttendanceStatus::Present,
+            AttendanceStatus::Late, AttendanceStatus::Absent, AttendanceStatus::Excused,
+            AttendanceStatus::Present, AttendanceStatus::Late, AttendanceStatus::Present,
+            AttendanceStatus::Absent,
+        ];
+        foreach ($students as $studentIndex => $student) {
+            $enrollment = Enrollment::query()->where('student_id', $student->id)
+                ->where('semester_id', $semester->id)->firstOrFail();
+            foreach ($schoolDays as $dayIndex => $schoolDay) {
+                AttendanceRecord::firstOrCreate([
+                    'enrollment_id' => $enrollment->id,
+                    'class_offering_id' => $offerings['DEMO-CORE']->id,
+                    'attended_on' => $schoolDay->toDateString(),
+                ], [
+                    'status' => $statusPattern[($dayIndex + $studentIndex) % count($statusPattern)],
+                    'remarks' => null,
+                    'recorded_by' => $teacher1->user_id,
+                ]);
+            }
         }
     }
 

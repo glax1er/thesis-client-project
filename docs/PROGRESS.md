@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-22. Phase 5a notifications and Phase 5b week-5 warning were manually verified. Full verification: 428 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 6 student and guardian read-only portals. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-22. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 7 attendance. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -20,7 +20,7 @@ The client revised the scope (decisions 11–14): Senior High only, DepEd Order 
 ## Where we are
 
 Exists: full DB schema + models, username login with role redirects, role-middleware groups, admin master-data CRUD (Phase 1), the SHS grading rulebook — schemes/periods/components/weight profiles (Phase 2a) plus transmutation/descriptor scale, status colors, interventions, the DO 015 calculator and the idempotent SHS seeder (Steps A–D) — grading services with tests, starter-kit UI/tests.
-Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web view per decision 14); attendance (Phase 7); audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
+Missing: attendance (Phase 7); audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
 
 ## Phase checklist
 
@@ -62,10 +62,9 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
 - [x] Phase 5b — Week-5 notification check
     - Daily `notifications:week-warning` command and 08:00 schedule check first grading periods in current semesters after day 28, requiring two counted items and an untransmuted initial grade below 75. Notifications go to active students and linked active guardians with per-student/subject/term dedupe. Verified: 428 tests, Pint, TypeScript check, production build, and manual run. TablePlus showed in-app records and delivery states; the SMS log showed the valid guardian destination.
     - Manual check: seed templates with `php artisan db:seed --class=NotificationTemplateSeeder`, run `php artisan notifications:week-warning`, then use `php artisan queue:work` to deliver queued SMS through the configured driver. The scheduler runs this command daily at 08:00 when Laravel's scheduler is running.
-- [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel.
-    - Initial portal slice implemented: student home shows the signed-in student's approved term grades; guardian home shows approved term grades for linked students only. Final averages are omitted while parent visibility remains open. Verified: 432 tests, Pint, TypeScript check, and production build pass. Pending manual review.
-    - Manual check: sign in as `demo-2026-003` and open `/student` to see only that student's approved terms. Sign in as `demoparent2` and open `/guardian` to see the linked student's approved terms. Both demo accounts use the password in `docs/demo-accounts.md`. Submitted terms should be absent, and neither page should show a final average.
-- [ ] Phase 7 — Attendance
+- [x] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel.
+    - StudentPortalController and GuardianPortalController use ReadOnlyGradePortalService, StudentPolicy and GuardianPolicy. Student and guardian home pages display approved term grades, and guardian data is limited to linked students. Four portal tests added. Verified 432 tests, Pint, TypeScript check, production build, and manual review.
+- [ ] Phase 7 — Attendance (implementation in progress; automated verification pending because PHP 8.4 and Node/npm are unavailable in this environment)
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
@@ -76,5 +75,6 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
 - Business logic in services (reusable by a future `/api` + Sanctum layer). Web app only for now.
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
-- A task remains unchecked until the required full verification passes and its conventional commit is created.
+
+php artisan test tests/Feature/Attendance/AttendanceTest.php- A task remains unchecked until the required full verification passes and its conventional commit is created.
 - Decisions (26, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

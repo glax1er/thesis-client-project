@@ -14,6 +14,7 @@ export type SubjectLoadClass = {
     room: string | null;
     student_count: number;
     summary_url: string;
+    attendance_url: string;
     terms: SubjectLoadTerm[];
 };
 

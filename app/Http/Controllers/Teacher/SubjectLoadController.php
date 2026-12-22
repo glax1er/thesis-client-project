@@ -110,6 +110,7 @@ class SubjectLoadController extends Controller
                     'room' => $offering->room,
                     'student_count' => (int) ($studentCounts[$offering->section_id] ?? 0),
                     'summary_url' => route('teacher.class-summary', $offering, false),
+                    'attendance_url' => route('teacher.attendance.show', $offering, false),
                     'terms' => ($schemeId === null ? collect() : ($termsByScheme->get($schemeId) ?? collect()))
                         ->map(fn (GradingPeriod $term) => [
                             'id' => $term->id,

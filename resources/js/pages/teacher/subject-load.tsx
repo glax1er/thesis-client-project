@@ -137,6 +137,9 @@ export default function SubjectLoad({
                                     <Button variant="outline" size="sm" asChild>
                                         <Link href={item.summary_url}>Final grade summary</Link>
                                     </Button>
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link href={item.attendance_url}>Attendance</Link>
+                                    </Button>
 
                                     {item.terms.length === 0 ? (
                                         <p className="text-sm text-muted-foreground">

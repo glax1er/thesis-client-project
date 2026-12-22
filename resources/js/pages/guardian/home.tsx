@@ -2,12 +2,15 @@ import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import PortalTermGrades from '@/components/portal-term-grades';
 import type { PortalStudent } from '@/types/portal';
+import { AttendanceMonthSelector, AttendanceSummaryTable } from '@/components/attendance-summary';
+import type { AttendanceSummary } from '@/types/attendance';
 
 type GuardianHomeProps = {
     students: PortalStudent[];
+    month: string;
 };
 
-export default function GuardianHome({ students }: GuardianHomeProps) {
+export default function GuardianHome({ students, month }: GuardianHomeProps) {
     return (
         <>
             <Head title="Linked students" />
@@ -33,6 +36,10 @@ export default function GuardianHome({ students }: GuardianHomeProps) {
                                     </p>
                                 </div>
                                 <PortalTermGrades classes={student.classes} />
+                                <section className="space-y-3"><h3 className="text-base font-semibold">Attendance</h3>
+                                    <AttendanceMonthSelector month={month} action="/guardian" />
+                                    <AttendanceSummaryTable rows={student.attendance as AttendanceSummary[]} />
+                                </section>
                             </section>
                         ))}
                     </div>

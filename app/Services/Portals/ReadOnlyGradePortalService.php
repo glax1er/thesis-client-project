@@ -6,6 +6,9 @@ use App\Enums\EnrollmentStatus;
 use App\Models\Guardian;
 use App\Models\PeriodGrade;
 use App\Models\Student;
+use App\Models\Enrollment;
+use App\Services\Attendance\AttendanceService;
+use Carbon\Carbon;
 
 class ReadOnlyGradePortalService
 {
@@ -18,6 +21,19 @@ class ReadOnlyGradePortalService
         ];
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public function attendanceForStudent(Student $student, Carbon $month, AttendanceService $attendance): array
+    {
+        return $student->enrollments()
+            ->where('status', EnrollmentStatus::Enrolled)
+            ->whereHas('student', fn ($query) => $query->where('is_active', true))
+            ->get()
+            ->flatMap(fn (Enrollment $enrollment) => $attendance->studentMonthSummary($enrollment, $month))
+            ->unique('class_offering_id')
+            ->values()
+            ->all();
+    }
+
     /** @return array<int, array{id: int, student_no: string, name: string, classes: array<int, array<string, mixed>>}> */
     public function forGuardian(Guardian $guardian): array
     {
@@ -26,6 +42,21 @@ class ReadOnlyGradePortalService
             ->orderBy('first_name')
             ->get()
             ->map(fn (Student $student) => $this->studentIdentity($student) + ['classes' => $this->classesFor($student)])
+            ->values()
+            ->all();
+    }
+
+    /** @return array<int, array{id: int, student_no: string, name: string, attendance: array<int, array<string, mixed>>}> */
+    public function attendanceForGuardian(Guardian $guardian, Carbon $month, AttendanceService $attendance): array
+    {
+        return $guardian->students()
+            ->where('students.is_active', true)
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get()
+            ->map(fn (Student $student) => $this->studentIdentity($student) + [
+                'attendance' => $this->attendanceForStudent($student, $month, $attendance),
+            ])
             ->values()
             ->all();
     }

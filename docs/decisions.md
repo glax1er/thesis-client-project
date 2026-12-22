@@ -81,3 +81,15 @@ Client/developer decisions — changing one means editing this file first, then 
 
 26. **Message templates are admin-editable database rows with an explicit allowlist of placeholders and seeded defaults.**
     Because school wording can change while rendering remains constrained to the supported notification data.
+
+27. **Attendance is recorded per class offering and date, with one student mark per date. Statuses are Present, Absent, Late, and Excused.**
+    Because attendance belongs to a student's subject class on a particular day, and each mark needs one clear state.
+
+28. **Monthly attendance rate is (Present + Late) / (Present + Late + Absent), as a percentage rounded to one decimal place. Excused days count in neither part, and no rate is shown when there are no counted days.**
+    Because the rate should reflect days when a student was expected to attend and use consistent decimal rounding.
+
+29. **A teacher may record or edit attendance for any date that is not in the future, only for their own classes. There is no lock yet.**
+    Because teachers need to correct same-day and historical marks while future attendance has not occurred.
+
+30. **Students and linked guardians can read attendance summaries for their own records only.**
+    Because attendance is personal student information and portal access must follow the existing self and linked-child boundaries.

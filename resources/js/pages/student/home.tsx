@@ -2,6 +2,8 @@ import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import PortalTermGrades from '@/components/portal-term-grades';
 import type { PortalClass } from '@/types/portal';
+import { AttendanceMonthSelector, AttendanceSummaryTable } from '@/components/attendance-summary';
+import type { AttendanceSummary } from '@/types/attendance';
 
 type StudentHomeProps = {
     student: {
@@ -9,9 +11,11 @@ type StudentHomeProps = {
         name: string;
     };
     classes: PortalClass[];
+    month: string;
+    attendance: AttendanceSummary[];
 };
 
-export default function StudentHome({ student, classes }: StudentHomeProps) {
+export default function StudentHome({ student, classes, month, attendance }: StudentHomeProps) {
     return (
         <>
             <Head title="My grades" />
@@ -24,6 +28,10 @@ export default function StudentHome({ student, classes }: StudentHomeProps) {
                     This demo shows term grades after admin approval.
                 </p>
                 <PortalTermGrades classes={classes} />
+                <section className="space-y-3"><Heading title="Attendance" description="Your monthly attendance by subject." />
+                    <AttendanceMonthSelector month={month} action="/student" />
+                    <AttendanceSummaryTable rows={attendance} />
+                </section>
             </div>
         </>
     );

@@ -1,3 +1,5 @@
+import type { AttendanceSummary } from '@/types/attendance';
+
 export type PortalTermGrade = {
     term: string;
     grade: string;
@@ -20,4 +22,5 @@ export type PortalStudent = {
     student_no: string;
     name: string;
     classes: PortalClass[];
+    attendance?: AttendanceSummary[];
 };

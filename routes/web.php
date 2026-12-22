@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\WeightProfileController;
 use App\Http\Controllers\Guardian\GuardianPortalController;
 use App\Http\Controllers\Student\StudentPortalController;
 use App\Http\Controllers\Teacher\ClassSummaryController;
+use App\Http\Controllers\Teacher\AttendanceController;
 use App\Http\Controllers\Teacher\PeriodPostController;
 use App\Http\Controllers\Teacher\ScoreController;
 use App\Http\Controllers\Teacher\StudentInterventionController;
@@ -197,6 +198,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::get('/', SubjectLoadController::class)->name('home');
+
+    Route::get('classes/{classOffering}/attendance', [AttendanceController::class, 'show'])->name('attendance.show');
+    Route::post('classes/{classOffering}/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::get('classes/{classOffering}/attendance/summary', [AttendanceController::class, 'summary'])->name('attendance.summary');
 
     Route::get('classes/{classOffering}/terms/{gradingPeriod}', [WorksheetController::class, 'show'])->name('worksheet.show');
     Route::get('classes/{classOffering}/summary', ClassSummaryController::class)->name('class-summary');
