@@ -58,7 +58,7 @@ Missing: notifications (Phase 5); student/guardian portals (Phase 6, demo web vi
     - [x] Phase 3 final-grade summary (2026-12-21): per-class teacher page averages posted term grades, rounds half up to a whole number, labels partial averages Provisional, and has landscape print styling. The provisional average assumption is recorded in `docs/open-questions.md`. Verified with the full test suite, types check, build, and Pint.
 - [x] Phase 4 - Intervention column + per-class status overrides
     - [x] Phase 4 (2026-12-21): worksheet intervention column shows active status suggestions, selected actions, and per-action remarks. Teacher updates sync atomically and remain allowed while Submitted, then lock on approval. Admin class status screen saves the entire Green/Yellow/Red override set or restores scheme defaults. Verified: 400 tests passed, types check and build succeeded, Pint clean.
-- [ ] Phase 5 — Notifications (in-app + SMS log driver, templates, week-5 check)
+- [x] Phase 5a — Notification backend (project tables, post-submit in-app/SMS, log gateway, seeded templates, retry job)`r`n- [ ] Phase 5b — Student/guardian access and week-5 notification checks
 - [ ] Phase 6 — Student/guardian read-only portals — a small read-only TEST/DEMO web view only (decision 14, Step D8); the Android app (later) is the real channel. The current role-home placeholders stay as they are until this phase.
 - [ ] Phase 7 — Attendance
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)

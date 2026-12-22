@@ -206,11 +206,4 @@ Format per question:
 - **Decided:**
 
 ## _(more questions as they surface during phases)_
-
-## SMS recipients and consent
-
-- Should students also receive SMS alerts? Phase 5a currently sends to active student accounts and active linked guardians.
-- Should SMS be sent once per subject result or consolidated into a daily digest? Phase 5a sends one per posted subject result.
-- Which SMS provider should be selected, and what is its expected cost? Phase 5a uses only the log driver.
-- Which language should notification templates use? Phase 5a seeds English defaults.
-- What privacy consent and opt-out rules should apply before enabling a real provider? Phase 5a records no consent; a real gateway must wait for a school-approved policy.
+`r`n
