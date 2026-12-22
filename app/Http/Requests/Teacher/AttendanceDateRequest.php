@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Teacher;
 
-use App\Models\ClassOffering;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;

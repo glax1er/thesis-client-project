@@ -1,10 +1,8 @@
 <?php
 
 use App\Enums\AttendanceStatus;
-use App\Enums\ClassPeriodStatus;
 use App\Enums\EnrollmentStatus;
 use App\Models\AttendanceRecord;
-use App\Models\ClassOffering;
 use App\Models\Enrollment;
 use App\Models\Guardian;
 use App\Models\Student;
