@@ -20,7 +20,7 @@ The client revised the scope (decisions 11–14): Senior High only, DepEd Order 
 ## Where we are
 
 Exists: full DB schema + models, username login with role redirects, role-middleware groups, admin master-data CRUD (Phase 1), the SHS grading rulebook — schemes/periods/components/weight profiles (Phase 2a) plus transmutation/descriptor scale, status colors, interventions, the DO 015 calculator and the idempotent SHS seeder (Steps A–D) — grading services with tests, starter-kit UI/tests.
-Missing: attendance (Phase 7); audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
+Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (intentional, later).
 
 ## Phase checklist
 
@@ -66,6 +66,7 @@ Missing: attendance (Phase 7); audit log + hardening (Phase 8); deployment docs 
     - StudentPortalController and GuardianPortalController use ReadOnlyGradePortalService, StudentPolicy and GuardianPolicy. Student and guardian home pages display approved term grades, and guardian data is limited to linked students. Four portal tests added. Verified 432 tests, Pint, TypeScript check, production build, and manual review.
 - [x] Phase 7 — Attendance
     - AttendanceService, teacher attendance pages, student and guardian portals, demo data. Verified: 446 tests passed, TypeScript check, production build, Pint, and manual review.
+- [ ] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log). Not started.
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
@@ -77,4 +78,4 @@ Missing: attendance (Phase 7); audit log + hardening (Phase 8); deployment docs 
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
 - A task remains unchecked until the required full verification passes and its conventional commit is created.
-- Decisions (26, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.
+- Decisions (31, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

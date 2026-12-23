@@ -93,3 +93,6 @@ Client/developer decisions — changing one means editing this file first, then 
 
 30. **Students and linked guardians can read attendance summaries for their own records only.**
     Because attendance is personal student information and portal access must follow the existing self and linked-child boundaries.
+
+31. **Guardians see every linked child, including inactive ones; an inactive child shows empty attendance and no grades beyond what was already approved.**
+    Because the grade portal already lists linked children the same way and hiding a child would confuse a guardian.
