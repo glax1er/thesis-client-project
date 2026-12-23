@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\WeightProfileController;
 use App\Http\Controllers\Guardian\GuardianPortalController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Student\StudentPortalController;
 use App\Http\Controllers\Teacher\AttendanceController;
 use App\Http\Controllers\Teacher\ClassSummaryController;
@@ -220,6 +221,13 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
 
 Route::middleware(['auth', 'role:guardian'])->prefix('guardian')->name('guardian.')->group(function () {
     Route::get('/', GuardianPortalController::class)->name('home');
+});
+
+// Every signed-in role has its own inbox, so there is no role middleware here.
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('read-all', [NotificationController::class, 'readAll'])->name('read-all');
+    Route::patch('{userNotification}/read', [NotificationController::class, 'read'])->name('read');
 });
 
 require __DIR__.'/settings.php';

@@ -26,6 +26,11 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
+                                {Boolean(item.unread) && (
+                                    <span className="ml-auto rounded-full border px-2 text-xs group-data-[collapsible=icon]:hidden">
+                                        {item.unread} unread
+                                    </span>
+                                )}
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

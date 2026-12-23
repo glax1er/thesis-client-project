@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Bell,
     BookOpen,
     Building2,
     FolderGit2,
@@ -58,7 +59,7 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { auth, unread_notifications } = usePage<{ auth: Auth }>().props;
     const { currentUrl } = useCurrentUrl();
 
     const navItems: NavItem[] =
@@ -73,7 +74,15 @@ export function AppSidebar() {
                       isActive: isPathInGroup(currentUrl, group),
                   })),
               ]
-            : mainNavItems;
+            : [...mainNavItems];
+
+    navItems.push({
+        // The admin menu also has a "Notifications" management group.
+        title: auth.user.role === 'admin' ? 'My Notifications' : 'Notifications',
+        href: '/notifications',
+        icon: Bell,
+        unread: unread_notifications,
+    });
 
     return (
         <Sidebar collapsible="icon" variant="inset">

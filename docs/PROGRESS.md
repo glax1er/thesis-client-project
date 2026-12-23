@@ -66,7 +66,8 @@ Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (
     - StudentPortalController and GuardianPortalController use ReadOnlyGradePortalService, StudentPolicy and GuardianPolicy. Student and guardian home pages display approved term grades, and guardian data is limited to linked students. Four portal tests added. Verified 432 tests, Pint, TypeScript check, production build, and manual review.
 - [x] Phase 7 — Attendance
     - AttendanceService, teacher attendance pages, student and guardian portals, demo data. Verified: 446 tests passed, TypeScript check, production build, Pint, and manual review.
-- [ ] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log). Not started.
+- [ ] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log).
+    - Inbox implemented with 9 test cases. Verification pending: PHP tests, types check, build, Pint and manual review have not been run. Admin screens not started.
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
