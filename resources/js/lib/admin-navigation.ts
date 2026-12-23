@@ -94,6 +94,14 @@ export const adminNavGroups: AdminNavGroup[] = [
             },
         ],
     },
+    {
+        title: 'Notifications',
+        href: '/admin/message-templates',
+        tabs: [
+            { title: 'Templates', href: '/admin/message-templates' },
+            { title: 'Delivery Log', href: '/admin/notification-deliveries' },
+        ],
+    },
 ];
 
 function pathMatches(path: string, href: string): boolean {

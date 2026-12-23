@@ -5,6 +5,7 @@ import {
     Building2,
     FolderGit2,
     LayoutGrid,
+    MessageSquare,
     Presentation,
     Scale,
     Users,
@@ -35,6 +36,7 @@ const groupIcons: Record<string, LucideIcon> = {
     'School Setup': Building2,
     Classes: Presentation,
     'Grading Rules': Scale,
+    Notifications: MessageSquare,
 };
 
 const mainNavItems: NavItem[] = [
@@ -77,8 +79,9 @@ export function AppSidebar() {
             : [...mainNavItems];
 
     navItems.push({
-        // The admin menu also has a "Notifications" management group.
-        title: auth.user.role === 'admin' ? 'My Notifications' : 'Notifications',
+        // ASSUMPTION: admins see "My Notifications", because their menu also has a "Notifications" management group.
+        title:
+            auth.user.role === 'admin' ? 'My Notifications' : 'Notifications',
         href: '/notifications',
         icon: Bell,
         unread: unread_notifications,

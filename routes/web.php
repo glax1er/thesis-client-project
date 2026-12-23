@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\GradingPeriodController;
 use App\Http\Controllers\Admin\GradingSchemeController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\InterventionController;
+use App\Http\Controllers\Admin\MessageTemplateController;
+use App\Http\Controllers\Admin\NotificationDeliveryController;
 use App\Http\Controllers\Admin\SchoolYearController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
@@ -195,6 +197,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('interventions/{gradingScheme}', [InterventionController::class, 'edit'])->name('interventions.edit');
     Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
     Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
+
+    // Notification management: no create or delete routes.
+    Route::get('message-templates', [MessageTemplateController::class, 'index'])->name('message-templates.index');
+    Route::get('message-templates/{messageTemplate}/edit', [MessageTemplateController::class, 'edit'])->name('message-templates.edit');
+    Route::patch('message-templates/{messageTemplate}', [MessageTemplateController::class, 'update'])->name('message-templates.update');
+    Route::post('message-templates/{messageTemplate}/preview', [MessageTemplateController::class, 'preview'])->name('message-templates.preview');
+    Route::get('notification-deliveries', [NotificationDeliveryController::class, 'index'])->name('notification-deliveries.index');
+    Route::post('notification-deliveries/{notificationDelivery}/retry', [NotificationDeliveryController::class, 'retry'])->name('notification-deliveries.retry');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {

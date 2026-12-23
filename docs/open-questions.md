@@ -247,4 +247,28 @@ Format per question:
 - **Assumed for now:** Every class offering uses all top-level periods of its scheme. ASSUMPTION; no semester-specific logic.
 - **Decided:**
 
+## What should the admin notification menu be called?
+
+- **Why it matters:** Admins have both a personal inbox and a management group.
+- **Assumed for now:** The inbox entry reads "My Notifications" for admins and "Notifications" for other roles; the management group is "Notifications".
+- **Decided:**
+
+## Which placeholders may each template event use?
+
+- **Why it matters:** A placeholder without a value would be sent to families as raw text.
+- **Assumed for now:** term_posted and week_warning both allow all seven placeholders.
+- **Decided:**
+
+## How long may in-app templates be?
+
+- **Why it matters:** Long text does not fit the inbox or the title column.
+- **Assumed for now:** Title is required, at most 150 characters; body at most 1000. SMS body is at most 320 before placeholders are filled in, so the sent text can be longer.
+- **Decided:**
+
+## What should happen when a template is switched off?
+
+- **Why it matters:** Switching off the term_posted in-app template stops all term notifications, SMS included. A switched-off SMS template records the delivery as skipped with a misleading "no valid mobile number" reason, and makes queued SMS fail.
+- **Assumed for now:** Allowed, with the existing sending behaviour unchanged.
+- **Decided:**
+
 ## _(more questions as they surface during phases)_
