@@ -11,7 +11,7 @@ class ClassStatusRuleService
     public function saveOverride(ClassOffering $classOffering, bool $useSchemeDefaults, array $rows): void
     {
         DB::transaction(function () use ($classOffering, $useSchemeDefaults, $rows) {
-            $classOffering->statusRuleOverrides()->delete();
+            $classOffering->statusRuleOverrides()->get()->each->delete();
 
             if ($useSchemeDefaults) {
                 return;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Database\Factories\ClassOfferingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Support\Collection;
 
 class ClassOffering extends Model
 {
+    use Audited;
+
     /** @use HasFactory<ClassOfferingFactory> */
     use HasFactory;
 

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AssessmentItem extends Model
 {
+    use Audited;
+
     protected $fillable = ['class_period_id', 'grade_component_id', 'title', 'given_on', 'max_score', 'sequence'];
 
     protected function casts(): array

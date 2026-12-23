@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-23. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 8 audit log and hardening. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-23. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: verify Phase 8. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -69,6 +69,7 @@ Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (
 - [x] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log).
     - Inbox for every role with an unread badge; admin template editor with preview; delivery log with filters, masked numbers and retry for failed SMS. 22 test cases added (9 inbox, 13 admin), plus 1 for decision 31. TypeScript (ignoring Wayfinder modules that need PHP), format and lint checks on changed frontend files were clean. Verified: 469 tests passed, types check, build, Pint and manual review.
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
+    - Implemented: admin-only audit log, sign-out of deactivated users on every web route, 120 changes per minute per user, fewer queries in portal attendance and attendance saving, Asia/Manila timezone. 10 test cases added. Verification pending: PHP tests, build, types check, Pint and manual review have not been run.
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
 ## Standing rules
@@ -79,4 +80,4 @@ Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (
 - Every route: auth + role middleware. Every controller: a policy (teacher own classes, guardian linked children, student self).
 - Every guess: ASSUMPTION: comment in code + a line in docs/open-questions.md.
 - A task remains unchecked until the required full verification passes and its conventional commit is created.
-- Decisions (31, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.
+- Decisions (33, including later task decisions) are written into `docs/decisions.md`; a superseded decision is marked, never deleted.

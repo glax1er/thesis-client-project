@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class GradeScaleRow extends Model
 {
+    use Audited;
+
     public const TYPE_TRANSMUTATION = 'transmutation';
 
     public const TYPE_DESCRIPTOR = 'descriptor';

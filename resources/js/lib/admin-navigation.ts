@@ -102,6 +102,11 @@ export const adminNavGroups: AdminNavGroup[] = [
             { title: 'Delivery Log', href: '/admin/notification-deliveries' },
         ],
     },
+    {
+        title: 'Audit Log',
+        href: '/admin/audit-log',
+        tabs: [{ title: 'Activity', href: '/admin/audit-log' }],
+    },
 ];
 
 function pathMatches(path: string, href: string): boolean {

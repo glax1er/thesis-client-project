@@ -9,6 +9,7 @@ use App\Models\ClassOffering;
 use App\Models\Enrollment;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceService
@@ -29,7 +30,7 @@ class AttendanceService
                 ];
 
                 if ($row['status'] === null) {
-                    AttendanceRecord::query()->where($key)->delete();
+                    AttendanceRecord::query()->where($key)->get()->each->delete();
 
                     continue;
                 }
@@ -94,22 +95,12 @@ class AttendanceService
             ->with('student')
             ->orderBy('id')
             ->get()
-            ->map(function (Enrollment $enrollment) use ($records): array {
-                $counts = array_fill_keys(array_column(AttendanceStatus::cases(), 'value'), 0);
-                foreach ($records->get($enrollment->id, collect()) as $record) {
-                    $counts[$record->status->value]++;
-                }
-                $counted = $counts['present'] + $counts['late'] + $counts['absent'];
-
-                return [
-                    'enrollment_id' => $enrollment->id,
-                    'student_no' => $enrollment->student->student_no,
-                    'name' => trim($enrollment->student->first_name.' '.$enrollment->student->last_name),
-                    ...$counts,
-                    'counted_days' => $counted,
-                    'rate' => $counted === 0 ? null : $this->percentage($counts['present'] + $counts['late'], $counted),
-                ];
-            })->all();
+            ->map(fn (Enrollment $enrollment): array => [
+                'enrollment_id' => $enrollment->id,
+                'student_no' => $enrollment->student->student_no,
+                'name' => trim($enrollment->student->first_name.' '.$enrollment->student->last_name),
+                ...$this->tally($records->get($enrollment->id, collect())),
+            ])->all();
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -121,27 +112,44 @@ class AttendanceService
             return [];
         }
 
+        $records = AttendanceRecord::query()
+            ->where('enrollment_id', $enrollment->id)
+            ->whereBetween('attended_on', [$month->copy()->startOfMonth()->toDateString(), $month->copy()->endOfMonth()->toDateString()])
+            ->get()
+            ->groupBy('class_offering_id');
+
         return ClassOffering::query()
             ->where('section_id', $enrollment->section_id)
             ->where('semester_id', $enrollment->semester_id)
             ->with(['subject', 'section'])
             ->get()
-            ->map(function (ClassOffering $offering) use ($enrollment, $month): array {
-                $row = collect($this->monthSummary($offering, $month))
-                    ->firstWhere('enrollment_id', $enrollment->id);
+            ->map(fn (ClassOffering $offering): array => [
+                'class_offering_id' => $offering->id,
+                'subject' => $offering->subject->title,
+                'section' => $offering->section->code,
+                ...$this->tally($records->get($offering->id, collect())),
+            ])->sortBy('subject')->values()->all();
+    }
 
-                return [
-                    'class_offering_id' => $offering->id,
-                    'subject' => $offering->subject->title,
-                    'section' => $offering->section->code,
-                    'present' => $row['present'] ?? 0,
-                    'absent' => $row['absent'] ?? 0,
-                    'late' => $row['late'] ?? 0,
-                    'excused' => $row['excused'] ?? 0,
-                    'counted_days' => $row['counted_days'] ?? 0,
-                    'rate' => $row['rate'] ?? null,
-                ];
-            })->sortBy('subject')->values()->all();
+    /**
+     * @param  Collection<int, AttendanceRecord>  $records
+     * @return array{present: int, absent: int, late: int, excused: int, counted_days: int, rate: string|null}
+     */
+    private function tally(Collection $records): array
+    {
+        $counts = array_fill_keys(array_column(AttendanceStatus::cases(), 'value'), 0);
+
+        foreach ($records as $record) {
+            $counts[$record->status->value]++;
+        }
+
+        $counted = $counts['present'] + $counts['late'] + $counts['absent'];
+
+        return [
+            ...$counts,
+            'counted_days' => $counted,
+            'rate' => $counted === 0 ? null : $this->percentage($counts['present'] + $counts['late'], $counted),
+        ];
     }
 
     private function percentage(int $numerator, int $denominator): string

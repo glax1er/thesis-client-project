@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Score extends Model
 {
+    use Audited;
+
     protected $fillable = ['assessment_item_id', 'enrollment_id', 'raw_score', 'is_missing'];
 
     protected function casts(): array

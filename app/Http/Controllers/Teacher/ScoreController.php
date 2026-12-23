@@ -96,7 +96,8 @@ class ScoreController extends Controller
                 if ($cell['raw_score'] === null && ! $cell['is_missing']) {
                     Score::where('assessment_item_id', $cell['assessment_item_id'])
                         ->where('enrollment_id', $cell['enrollment_id'])
-                        ->delete();
+                        ->get()
+                        ->each->delete();
 
                     continue;
                 }

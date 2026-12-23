@@ -271,4 +271,22 @@ Format per question:
 - **Assumed for now:** Allowed, with the existing sending behaviour unchanged.
 - **Decided:**
 
+## Which actions belong in the audit log?
+
+- **Why it matters:** Unlogged actions cannot be investigated later.
+- **Assumed for now:** Actions by signed-in users only; seeders, commands and jobs are skipped. Sign-ins, notification reads and SMS retries are not logged. When one record is marked current or default, clearing the flag on the others is not logged.
+- **Decided:**
+
+## How long should audit entries be kept?
+
+- **Why it matters:** The table grows with every score and attendance change, and holds personal data.
+- **Assumed for now:** Kept indefinitely; no pruning.
+- **Decided:**
+
+## What request rate should be allowed?
+
+- **Why it matters:** A limit that is too low would interrupt grade entry.
+- **Assumed for now:** 120 state-changing requests per minute per user. Page views are not limited by this rule.
+- **Decided:**
+
 ## _(more questions as they surface during phases)_

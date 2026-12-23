@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PeriodGrade extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'class_period_id', 'enrollment_id', 'total_grade', 'initial_grade', 'numeric_equivalent',
         'descriptive_equivalent', 'status_color', 'status_label', 'breakdown',

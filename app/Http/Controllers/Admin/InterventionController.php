@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateInterventionSuggestionsRequest;
 use App\Http\Requests\Admin\UpdateInterventionTypeRequest;
 use App\Models\GradingScheme;
 use App\Models\InterventionType;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -80,7 +81,13 @@ class InterventionController extends Controller
 
         DB::transaction(function () use ($suggestions, $gradingScheme) {
             foreach ($gradingScheme->statusRules as $rule) {
-                $rule->interventionTypes()->sync($suggestions[$rule->id] ?? []);
+                $before = $rule->interventionTypes()->pluck('intervention_types.id')->sort()->values()->all();
+                $changes = $rule->interventionTypes()->sync($suggestions[$rule->id] ?? []);
+
+                if ($changes['attached'] !== [] || $changes['detached'] !== []) {
+                    $after = $rule->interventionTypes()->pluck('intervention_types.id')->sort()->values()->all();
+                    app(AuditLogger::class)->record('updated', $rule, ['intervention_type_ids' => $before], ['intervention_type_ids' => $after]);
+                }
             }
         });
 

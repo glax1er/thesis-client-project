@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ClassOfferingController;
 use App\Http\Controllers\Admin\ClassPeriodApprovalController;
 use App\Http\Controllers\Admin\ClassStatusRuleController;
@@ -46,7 +47,7 @@ Route::get('dashboard', fn (Request $request) => redirect($request->user()->role
 
 // One group per role. "auth" = must be logged in, "role:x" = must have that role.
 // Every page added inside a group inherits both checks automatically.
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'throttle:writes'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => Inertia::render('role-home', ['title' => 'Admin']))->name('home');
 
     // Students. "create" is registered before "{student}" routes so it is
@@ -198,6 +199,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('interventions/{gradingScheme}', [InterventionController::class, 'updateSuggestions'])->name('interventions.update');
     Route::patch('interventions/types/{interventionType}', [InterventionController::class, 'updateType'])->name('interventions.types.update');
 
+    // Read-only: audit entries are never edited or deleted.
+    Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
+
     // Notification management: no create or delete routes.
     Route::get('message-templates', [MessageTemplateController::class, 'index'])->name('message-templates.index');
     Route::get('message-templates/{messageTemplate}/edit', [MessageTemplateController::class, 'edit'])->name('message-templates.edit');
@@ -207,7 +211,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('notification-deliveries/{notificationDelivery}/retry', [NotificationDeliveryController::class, 'retry'])->name('notification-deliveries.retry');
 });
 
-Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
+Route::middleware(['auth', 'role:teacher', 'throttle:writes'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::get('/', SubjectLoadController::class)->name('home');
 
     Route::get('classes/{classOffering}/attendance', [AttendanceController::class, 'show'])->name('attendance.show');
@@ -225,16 +229,16 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
     Route::post('classes/{classOffering}/terms/{gradingPeriod}/interventions', [StudentInterventionController::class, 'store'])->name('worksheet.interventions.store');
 });
 
-Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
+Route::middleware(['auth', 'role:student', 'throttle:writes'])->prefix('student')->name('student.')->group(function () {
     Route::get('/', StudentPortalController::class)->name('home');
 });
 
-Route::middleware(['auth', 'role:guardian'])->prefix('guardian')->name('guardian.')->group(function () {
+Route::middleware(['auth', 'role:guardian', 'throttle:writes'])->prefix('guardian')->name('guardian.')->group(function () {
     Route::get('/', GuardianPortalController::class)->name('home');
 });
 
 // Every signed-in role has its own inbox, so there is no role middleware here.
-Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+Route::middleware(['auth', 'throttle:writes'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::post('read-all', [NotificationController::class, 'readAll'])->name('read-all');
     Route::patch('{userNotification}/read', [NotificationController::class, 'read'])->name('read');

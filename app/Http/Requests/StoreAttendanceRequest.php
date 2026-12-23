@@ -36,11 +36,22 @@ class StoreAttendanceRequest extends FormRequest
             if (! $offering instanceof ClassOffering) {
                 return;
             }
-            foreach ($this->input('rows', []) as $index => $row) {
+            $rows = $this->input('rows');
+
+            if (! is_array($rows)) {
+                return;
+            }
+
+            $enrollments = Enrollment::query()->with('student')
+                ->whereIn('id', collect($rows)->pluck('enrollment_id')->filter(fn ($id) => is_numeric($id)))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($rows as $index => $row) {
                 if (! is_array($row)) {
                     continue;
                 }
-                $enrollment = Enrollment::query()->with('student')->find($row['enrollment_id'] ?? null);
+                $enrollment = $enrollments->get((int) ($row['enrollment_id'] ?? 0));
                 if (! $enrollment || (int) $enrollment->section_id !== (int) $offering->section_id
                     || (int) $enrollment->semester_id !== (int) $offering->semester_id
                     || $enrollment->status !== EnrollmentStatus::Enrolled || ! $enrollment->student->is_active) {

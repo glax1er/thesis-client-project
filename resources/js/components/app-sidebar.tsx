@@ -3,6 +3,7 @@ import {
     Bell,
     BookOpen,
     Building2,
+    ClipboardList,
     FolderGit2,
     LayoutGrid,
     MessageSquare,
@@ -37,6 +38,7 @@ const groupIcons: Record<string, LucideIcon> = {
     Classes: Presentation,
     'Grading Rules': Scale,
     Notifications: MessageSquare,
+    'Audit Log': ClipboardList,
 };
 
 const mainNavItems: NavItem[] = [

@@ -7,9 +7,12 @@ use App\Events\TermSubmitted;
 use App\Listeners\SendTermNotifications;
 use App\Services\Notifications\LogSmsGateway;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use InvalidArgumentException;
@@ -33,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        // ASSUMPTION: 120 changes a minute per user is far above normal grade entry.
+        RateLimiter::for('writes', fn (Request $request) => $request->isMethodSafe()
+            ? Limit::none()
+            : Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
         Event::listen(TermSubmitted::class, SendTermNotifications::class);
     }
 

@@ -41,7 +41,8 @@ class StudentInterventionService
             StudentIntervention::query()
                 ->where('period_grade_id', $grade->id)
                 ->when($selectedIds !== [], fn ($query) => $query->whereNotIn('intervention_type_id', $selectedIds))
-                ->delete();
+                ->get()
+                ->each->delete();
 
             foreach ($items as $item) {
                 StudentIntervention::updateOrCreate(

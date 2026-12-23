@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Enums\ClassPeriodStatus;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClassPeriod extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'class_offering_id', 'grading_period_id', 'status',
         'submitted_at', 'approved_by', 'approved_at',

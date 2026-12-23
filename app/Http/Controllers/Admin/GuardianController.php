@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\UpdateGuardianRequest;
 use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -195,6 +196,10 @@ class GuardianController extends Controller
         $guardian->students()->attach($data['student_id'], [
             'relationship' => $data['relationship'] ?? null,
         ]);
+        app(AuditLogger::class)->record('linked', $guardian, null, [
+            'student_id' => (int) $data['student_id'],
+            'relationship' => $data['relationship'] ?? null,
+        ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Student linked.')]);
 
@@ -211,6 +216,7 @@ class GuardianController extends Controller
         }
 
         $guardian->students()->detach($student->id);
+        app(AuditLogger::class)->record('unlinked', $guardian, ['student_id' => $student->id], null);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Student unlinked.')]);
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreWeightProfileRequest;
 use App\Http\Requests\Admin\UpdateWeightProfileRequest;
 use App\Models\WeightProfile;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,7 +76,7 @@ class WeightProfileController extends Controller
                 'name' => $data['name'],
             ]);
 
-            $profile->components()->sync($this->syncedItems($data['items']));
+            $this->syncComponents($profile, $this->syncedItems($data['items']));
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Weight profile created.')]);
@@ -134,7 +135,7 @@ class WeightProfileController extends Controller
 
             // Items are saved as a complete set: rows left blank in
             // the form drop their component from the profile.
-            $weightProfile->components()->sync($this->syncedItems($data['items']));
+            $this->syncComponents($weightProfile, $this->syncedItems($data['items']));
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Weight profile updated.')]);
@@ -173,7 +174,7 @@ class WeightProfileController extends Controller
                 $items[$component->id] = ['weight' => $component->pivot->weight];
             }
 
-            $copy->components()->sync($items);
+            $this->syncComponents($copy, $items);
 
             return $copy;
         });
@@ -202,5 +203,21 @@ class WeightProfileController extends Controller
         }
 
         return $synced;
+    }
+
+    /** Sync the weights and audit them, because pivot rows fire no model events. */
+    private function syncComponents(WeightProfile $profile, array $items): void
+    {
+        $weights = fn (): array => $profile->components()->get()
+            ->mapWithKeys(fn ($component) => [$component->id => (string) $component->pivot->weight])
+            ->sortKeys()
+            ->all();
+        $before = $weights();
+        $profile->components()->sync($items);
+        $after = $weights();
+
+        if ($before !== $after) {
+            app(AuditLogger::class)->record('updated', $profile, ['weights' => $before], ['weights' => $after]);
+        }
     }
 }

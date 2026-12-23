@@ -96,3 +96,9 @@ Client/developer decisions — changing one means editing this file first, then 
 
 31. **Guardians see every linked child, including inactive ones; an inactive child shows empty attendance and no grades beyond what was already approved.**
     Because the grade portal already lists linked children the same way and hiding a child would confuse a guardian.
+
+32. **An append-only audit log records changes to grades, scores, attendance, accounts, grading rules and school setup. Only admins can read it, and passwords are never stored in it.**
+    Because disputes about grades and records need a trail of who changed what and when.
+
+33. **The application runs on Asia/Manila time.**
+    Because attendance dates, scheduled checks and audit times must match the school's day.

@@ -109,7 +109,8 @@ class GradeScaleController extends Controller
                     ->whereKey($id)
                     ->where('grading_scheme_id', $scheme->id)
                     ->where('type', $type)
-                    ->update($attributes);
+                    ->first()
+                    ?->update($attributes);
             } else {
                 $attributes[$valueField === 'numeric_equivalent' ? 'descriptive_equivalent' : 'numeric_equivalent'] = null;
                 GradeScaleRow::create($attributes);

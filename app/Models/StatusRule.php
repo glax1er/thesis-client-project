@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class StatusRule extends Model
 {
+    use Audited;
+
     /** The canonical status colors every scheme's set must contain. */
     public const COLORS = ['Green', 'Yellow', 'Red'];
 
