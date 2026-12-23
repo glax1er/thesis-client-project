@@ -1,6 +1,6 @@
 # SPMS Progress
 
-_Last updated: 2026-12-23. Phase 5c is implemented but not yet verified. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 8 audit log and hardening. The semester-vs-terms gate is superseded by decision 18 (assumption)._
+_Last updated: 2026-12-23. Phases 5 and 6 were manually verified. Full verification for Phase 6: 432 tests passed, TypeScript check and production build succeeded, and Pint passed. PHPStan completed earlier with 440 project-wide diagnostics, including legacy findings. Next: Phase 8 audit log and hardening. The semester-vs-terms gate is superseded by decision 18 (assumption)._
 
 ## Revision (2026-12-14): Steps A–D — SHS rulebook
 
@@ -66,8 +66,8 @@ Missing: audit log + hardening (Phase 8); deployment docs (Phase 9); API layer (
     - StudentPortalController and GuardianPortalController use ReadOnlyGradePortalService, StudentPolicy and GuardianPolicy. Student and guardian home pages display approved term grades, and guardian data is limited to linked students. Four portal tests added. Verified 432 tests, Pint, TypeScript check, production build, and manual review.
 - [x] Phase 7 — Attendance
     - AttendanceService, teacher attendance pages, student and guardian portals, demo data. Verified: 446 tests passed, TypeScript check, production build, Pint, and manual review.
-- [ ] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log).
-    - Inbox for every role with an unread badge; admin template editor with preview; delivery log with filters, masked numbers and retry for failed SMS. 22 test cases added (9 inbox, 13 admin), plus 1 for decision 31. TypeScript (ignoring Wayfinder modules that need PHP), format and lint checks on changed frontend files were clean. Verification pending: PHP tests, full types check, build, Pint and manual review have not been run.
+- [x] Phase 5c — In-app notification inbox (all roles) and admin notification screens (templates, delivery log).
+    - Inbox for every role with an unread badge; admin template editor with preview; delivery log with filters, masked numbers and retry for failed SMS. 22 test cases added (9 inbox, 13 admin), plus 1 for decision 31. TypeScript (ignoring Wayfinder modules that need PHP), format and lint checks on changed frontend files were clean. Verified: 469 tests passed, types check, build, Pint and manual review.
 - [ ] Phase 8 — Audit log + hardening (middleware/policy review, rate limit, N+1)
 - [ ] Phase 9 — DemoSeeder, docs/system-flow.md, deployment README, final full test run
 
