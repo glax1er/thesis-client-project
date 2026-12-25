@@ -17,7 +17,7 @@ export default function Index({ weightProfiles, filters }: PageProps) {
         <>
             <Head title="Weight Profiles" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Weight Profiles"
@@ -35,27 +35,21 @@ export default function Index({ weightProfiles, filters }: PageProps) {
                 />
 
                 {weightProfiles.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No weight profiles match “${filters.search}”.`
                             : 'No weight profiles yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Name
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Scheme
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Components
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Name</th>
+                                        <th>Scheme</th>
+                                        <th>Components</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -64,20 +58,11 @@ export default function Index({ weightProfiles, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {weightProfiles.data.map((profile) => (
-                                        <tr
-                                            key={profile.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {profile.name}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {profile.scheme_name}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {profile.items_count}
-                                            </td>
-                                            <td className="px-4 py-2 text-right">
+                                        <tr key={profile.id}>
+                                            <td>{profile.name}</td>
+                                            <td>{profile.scheme_name}</td>
+                                            <td>{profile.items_count}</td>
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

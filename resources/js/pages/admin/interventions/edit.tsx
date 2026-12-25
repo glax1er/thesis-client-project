@@ -38,7 +38,7 @@ export default function Edit({
         <>
             <Head title={`Interventions — ${scheme.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={scheme.name}
@@ -65,17 +65,17 @@ export default function Edit({
                         {...InterventionController.updateSuggestions.form(
                             scheme,
                         )}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>
                                 {statusRules.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
+                                    <p className="empty-state">
                                         This scheme has no status colors yet —
                                         set them up under Status Colors first.
                                     </p>
                                 ) : activeTypes.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
+                                    <p className="empty-state">
                                         No active intervention types yet —
                                         create one below.
                                     </p>
@@ -136,7 +136,7 @@ export default function Edit({
 
                     <Form
                         {...InterventionController.store.form()}
-                        className="max-w-xl space-y-4"
+                        className="panel space-y-4"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -181,7 +181,7 @@ export default function Edit({
                                 {...InterventionController.updateType.form(
                                     type,
                                 )}
-                                className="max-w-xl space-y-4 border-t pt-4"
+                                className="panel space-y-4"
                             >
                                 {({ processing, errors }) => (
                                     <>

@@ -13,22 +13,78 @@ type SubmittedPeriod = {
     approve_url: string;
 };
 
-export default function ClassPeriods({ periods }: { periods: SubmittedPeriod[] }) {
+export default function ClassPeriods({
+    periods,
+}: {
+    periods: SubmittedPeriod[];
+}) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
-    return <>
-        <Head title="Term Approvals" />
-        <div className="space-y-6 p-4">
-            <Heading title="Term Approvals" description="Review submitted class terms and approve them to freeze their grades." />
-            {periods.length === 0 ? <p className="text-sm text-muted-foreground">No submitted terms are waiting for approval.</p> : <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full text-left text-sm">
-                    <thead className="bg-muted/50"><tr><th className="px-4 py-2 font-medium">Subject</th><th className="px-4 py-2 font-medium">Section</th><th className="px-4 py-2 font-medium">Semester</th><th className="px-4 py-2 font-medium">Term</th><th className="px-4 py-2 font-medium">Submitted</th><th className="px-4 py-2" /></tr></thead>
-                    <tbody>{periods.map((period) => <tr key={period.id} className="border-t"><td className="px-4 py-2">{period.subject}</td><td className="px-4 py-2">{period.section}</td><td className="px-4 py-2">{period.semester}</td><td className="px-4 py-2">{period.term}</td><td className="px-4 py-2">{period.submitted_at ?? '—'}</td><td className="px-4 py-2 text-right"><Button size="sm" onClick={() => router.patch(period.approve_url, {}, { preserveScroll: true })}>Approve</Button></td></tr>)}</tbody>
-                </table>
-            </div>}
-            {Object.values(errors ?? {}).map((error) => <p key={error} className="text-sm text-destructive">{error}</p>)}
-        </div>
-    </>;
+    return (
+        <>
+            <Head title="Term Approvals" />
+            <div className="page">
+                <Heading
+                    title="Term Approvals"
+                    description="Review submitted class terms and approve them to freeze their grades."
+                />
+                {periods.length === 0 ? (
+                    <p className="empty-state">
+                        No submitted terms are waiting for approval.
+                    </p>
+                ) : (
+                    <div className="table-wrap">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Section</th>
+                                    <th>Semester</th>
+                                    <th>Term</th>
+                                    <th>Submitted</th>
+                                    <th />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {periods.map((period) => (
+                                    <tr key={period.id}>
+                                        <td>{period.subject}</td>
+                                        <td>{period.section}</td>
+                                        <td>{period.semester}</td>
+                                        <td>{period.term}</td>
+                                        <td>{period.submitted_at ?? '—'}</td>
+                                        <td className="text-right">
+                                            <Button
+                                                size="sm"
+                                                onClick={() =>
+                                                    router.patch(
+                                                        period.approve_url,
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                            >
+                                                Approve
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+                {Object.values(errors ?? {}).map((error) => (
+                    <p key={error} className="text-sm text-destructive">
+                        {error}
+                    </p>
+                ))}
+            </div>
+        </>
+    );
 }
 
-ClassPeriods.layout = { breadcrumbs: [{ title: 'Term Approvals', href: '/admin/class-periods' }] };
+ClassPeriods.layout = {
+    breadcrumbs: [{ title: 'Term Approvals', href: '/admin/class-periods' }],
+};

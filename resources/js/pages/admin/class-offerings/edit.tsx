@@ -15,8 +15,7 @@ import type {
     TeacherOption,
 } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type EditProps = {
     classOffering: ClassOfferingSummary;
@@ -45,7 +44,7 @@ export default function Edit({
                 title={`Edit ${classOffering.subject.code} — ${classOffering.subject.title}`}
             />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <Heading
                     title={`${classOffering.subject.code} — ${classOffering.subject.title}`}
                     description={`${classOffering.section.code} · ${classOffering.semester.name} (${classOffering.semester.school_year_name})`}
@@ -59,7 +58,7 @@ export default function Edit({
                     <Heading variant="small" title="Offering details" />
                     <Form
                         {...ClassOfferingController.update.form(classOffering)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

@@ -24,7 +24,7 @@ export default function Edit({ gradingScheme, schemes }: EditProps) {
         <>
             <Head title={`Edit ${gradingScheme.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading title={gradingScheme.name} />
                     {gradingScheme.is_default && <Badge>Default</Badge>}
@@ -42,7 +42,7 @@ export default function Edit({ gradingScheme, schemes }: EditProps) {
 
                     <Form
                         {...GradingSchemeController.update.form(gradingScheme)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

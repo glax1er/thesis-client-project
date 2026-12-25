@@ -3,7 +3,7 @@ import StudentController from '@/actions/App/Http/Controllers/Admin/StudentContr
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -32,28 +32,20 @@ export default function Edit({ student }: { student: StudentSummary }) {
         <>
             <Head title={`Edit ${student.first_name} ${student.last_name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={`${student.first_name} ${student.last_name}`}
                         description={`Username: ${student.user.username}`}
                     />
-                    <div className="flex gap-2">
-                        <Badge
-                            variant={
-                                student.is_active ? 'default' : 'secondary'
-                            }
-                        >
-                            Profile: {student.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
-                        <Badge
-                            variant={
-                                student.user.is_active ? 'default' : 'secondary'
-                            }
-                        >
-                            Login:{' '}
-                            {student.user.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
+                    <div className="flex flex-wrap gap-4">
+                        <span className="flex items-center gap-2 text-sm">
+                            Profile <StatusBadge active={student.is_active} />
+                        </span>
+                        <span className="flex items-center gap-2 text-sm">
+                            Login{' '}
+                            <StatusBadge active={student.user.is_active} />
+                        </span>
                     </div>
                 </div>
 
@@ -65,7 +57,7 @@ export default function Edit({ student }: { student: StudentSummary }) {
                     />
                     <Form
                         {...StudentController.update.form(student)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -148,7 +140,7 @@ export default function Edit({ student }: { student: StudentSummary }) {
                     />
                     <Form
                         {...StudentController.resetPassword.form(student)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                         resetOnSuccess
                     >
                         {({ processing, errors }) => (

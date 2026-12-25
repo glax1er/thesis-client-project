@@ -11,8 +11,7 @@ import type {
     GradingSchemeOption,
 } from '@/types/grading';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type EditProps = {
     gradeComponent: GradeComponentSummary;
@@ -24,7 +23,7 @@ export default function Edit({ gradeComponent, schemes }: EditProps) {
         <>
             <Head title={`Edit ${gradeComponent.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <Heading
                     title={gradeComponent.name}
                     description={`Code: ${gradeComponent.code} · ${gradeComponent.scheme_name}`}
@@ -36,7 +35,7 @@ export default function Edit({ gradeComponent, schemes }: EditProps) {
                         {...GradeComponentController.update.form(
                             gradeComponent,
                         )}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

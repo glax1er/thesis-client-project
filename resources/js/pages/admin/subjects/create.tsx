@@ -8,8 +8,7 @@ import { Label } from '@/components/ui/label';
 import { create, index } from '@/routes/admin/subjects';
 import type { WeightProfileOption } from '@/types/grading';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 export default function Create({
     weightProfiles,
@@ -20,7 +19,7 @@ export default function Create({
         <>
             <Head title="New subject" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New subject"
                     description="New subjects start out active."
@@ -28,7 +27,7 @@ export default function Create({
 
                 <Form
                     {...SubjectController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

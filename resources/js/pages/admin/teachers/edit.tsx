@@ -3,7 +3,7 @@ import TeacherController from '@/actions/App/Http/Controllers/Admin/TeacherContr
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -32,28 +32,20 @@ export default function Edit({ teacher }: { teacher: TeacherSummary }) {
         <>
             <Head title={`Edit ${teacher.full_name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={teacher.full_name}
                         description={`Username: ${teacher.user.username}`}
                     />
-                    <div className="flex gap-2">
-                        <Badge
-                            variant={
-                                teacher.is_active ? 'default' : 'secondary'
-                            }
-                        >
-                            Profile: {teacher.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
-                        <Badge
-                            variant={
-                                teacher.user.is_active ? 'default' : 'secondary'
-                            }
-                        >
-                            Login:{' '}
-                            {teacher.user.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
+                    <div className="flex flex-wrap gap-4">
+                        <span className="flex items-center gap-2 text-sm">
+                            Profile <StatusBadge active={teacher.is_active} />
+                        </span>
+                        <span className="flex items-center gap-2 text-sm">
+                            Login{' '}
+                            <StatusBadge active={teacher.user.is_active} />
+                        </span>
                     </div>
                 </div>
 
@@ -65,7 +57,7 @@ export default function Edit({ teacher }: { teacher: TeacherSummary }) {
                     />
                     <Form
                         {...TeacherController.update.form(teacher)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -127,7 +119,7 @@ export default function Edit({ teacher }: { teacher: TeacherSummary }) {
                     />
                     <Form
                         {...TeacherController.resetPassword.form(teacher)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                         resetOnSuccess
                     >
                         {({ processing, errors }) => (

@@ -13,7 +13,7 @@ export default function Create() {
         <>
             <Head title="New guardian" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New guardian"
                     description="Creates the guardian profile and their login account together. Students are linked afterwards from the guardian's edit page."
@@ -21,7 +21,7 @@ export default function Create() {
 
                 <Form
                     {...GuardianController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

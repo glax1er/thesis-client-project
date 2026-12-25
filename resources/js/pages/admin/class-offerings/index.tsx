@@ -17,7 +17,7 @@ export default function Index({ classOfferings, filters }: PageProps) {
         <>
             <Head title="Class Offerings" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Class Offerings"
@@ -35,33 +35,23 @@ export default function Index({ classOfferings, filters }: PageProps) {
                 />
 
                 {classOfferings.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No class offerings match “${filters.search}”.`
                             : 'No class offerings yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Subject
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Section
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Semester
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Teacher
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Room
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Subject</th>
+                                        <th>Section</th>
+                                        <th>Semester</th>
+                                        <th>Teacher</th>
+                                        <th>Room</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -70,18 +60,13 @@ export default function Index({ classOfferings, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {classOfferings.data.map((offering) => (
-                                        <tr
-                                            key={offering.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
+                                        <tr key={offering.id}>
+                                            <td>
                                                 {offering.subject.code} —{' '}
                                                 {offering.subject.title}
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {offering.section.code}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                            <td>{offering.section.code}</td>
+                                            <td>
                                                 {offering.semester.name} (
                                                 {
                                                     offering.semester
@@ -89,14 +74,12 @@ export default function Index({ classOfferings, filters }: PageProps) {
                                                 }
                                                 )
                                             </td>
-                                            <td className="px-4 py-2">
+                                            <td>
                                                 {offering.teacher?.full_name ??
                                                     '—'}
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {offering.room ?? '—'}
-                                            </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td>{offering.room ?? '—'}</td>
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

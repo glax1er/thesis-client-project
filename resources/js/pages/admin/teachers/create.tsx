@@ -13,7 +13,7 @@ export default function Create() {
         <>
             <Head title="New teacher" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New teacher"
                     description="Creates the teacher profile and their login account together. The username is the employee number in lowercase."
@@ -21,7 +21,7 @@ export default function Create() {
 
                 <Form
                     {...TeacherController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

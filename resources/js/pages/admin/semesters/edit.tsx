@@ -10,8 +10,7 @@ import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/semesters';
 import type { SchoolYearOption, SemesterSummary } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type EditProps = {
     semester: SemesterSummary;
@@ -23,7 +22,7 @@ export default function Edit({ semester, school_years }: EditProps) {
         <>
             <Head title={`Edit ${semester.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={semester.name}
@@ -40,7 +39,7 @@ export default function Edit({ semester, school_years }: EditProps) {
                     />
                     <Form
                         {...SemesterController.update.form(semester)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

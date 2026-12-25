@@ -18,7 +18,7 @@ export default function Index({ semesters, filters }: PageProps) {
         <>
             <Head title="Semesters" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Semesters"
@@ -36,30 +36,22 @@ export default function Index({ semesters, filters }: PageProps) {
                 />
 
                 {semesters.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No semesters match “${filters.search}”.`
                             : 'No semesters yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Semester
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            School year
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Dates
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Status
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Semester</th>
+                                        <th>School year</th>
+                                        <th>Dates</th>
+                                        <th>Status</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -68,23 +60,16 @@ export default function Index({ semesters, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {semesters.data.map((semester) => (
-                                        <tr
-                                            key={semester.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {semester.name}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {semester.school_year.name}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                        <tr key={semester.id}>
+                                            <td>{semester.name}</td>
+                                            <td>{semester.school_year.name}</td>
+                                            <td>
                                                 {semester.start_date &&
                                                 semester.end_date
                                                     ? `${semester.start_date} – ${semester.end_date}`
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-2">
+                                            <td>
                                                 {semester.is_current ? (
                                                     <Badge>Current</Badge>
                                                 ) : (
@@ -93,7 +78,7 @@ export default function Index({ semesters, filters }: PageProps) {
                                                     </Badge>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

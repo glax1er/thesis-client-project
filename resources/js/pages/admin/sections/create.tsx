@@ -8,8 +8,7 @@ import { Label } from '@/components/ui/label';
 import { create, index } from '@/routes/admin/sections';
 import type { TeacherOption } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 // Mirrors the server-side YearLevel enum (the single source of truth).
 const yearLevels = ['Grade 11', 'Grade 12'];
@@ -19,7 +18,7 @@ export default function Create({ teachers }: { teachers: TeacherOption[] }) {
         <>
             <Head title="New section" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New section"
                     description="A section may have an adviser (a teacher) or none."
@@ -27,7 +26,7 @@ export default function Create({ teachers }: { teachers: TeacherOption[] }) {
 
                 <Form
                     {...SectionController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

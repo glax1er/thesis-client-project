@@ -11,8 +11,7 @@ import type {
     SemesterOption,
 } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type CreateProps = {
     students: EnrollmentStudentOption[];
@@ -25,7 +24,7 @@ export default function Create({ students, sections, semesters }: CreateProps) {
         <>
             <Head title="New enrollment" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New enrollment"
                     description="Places a student in a section for one semester. A student can only be enrolled once per semester."
@@ -33,7 +32,7 @@ export default function Create({ students, sections, semesters }: CreateProps) {
 
                 <Form
                     {...EnrollmentController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

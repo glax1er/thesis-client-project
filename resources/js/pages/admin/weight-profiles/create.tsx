@@ -12,8 +12,7 @@ import type {
     GradingSchemeOption,
 } from '@/types/grading';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type CreateProps = {
     schemes: GradingSchemeOption[];
@@ -41,7 +40,7 @@ export default function Create({ schemes, components }: CreateProps) {
         <>
             <Head title="New weight profile" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New weight profile"
                     description="Give each grade component of the scheme a weight. Leave a component blank to exclude it — the weights you enter must total exactly 100."
@@ -49,7 +48,7 @@ export default function Create({ schemes, components }: CreateProps) {
 
                 <Form
                     {...WeightProfileController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>
@@ -105,7 +104,7 @@ export default function Create({ schemes, components }: CreateProps) {
                                     components will appear here.
                                 </p>
                             ) : visibleComponents.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
+                                <p className="empty-state">
                                     This scheme has no grade components yet. Add
                                     some under Grade Components first.
                                 </p>

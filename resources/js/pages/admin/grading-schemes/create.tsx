@@ -13,7 +13,7 @@ export default function Create() {
         <>
             <Head title="New grading scheme" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New grading scheme"
                     description="Marking a scheme as the default clears the default flag from every other scheme."
@@ -21,7 +21,7 @@ export default function Create() {
 
                 <Form
                     {...GradingSchemeController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

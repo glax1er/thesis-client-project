@@ -17,7 +17,7 @@ export default function Index({ gradeComponents, filters }: PageProps) {
         <>
             <Head title="Grade Components" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Grade Components"
@@ -35,30 +35,22 @@ export default function Index({ gradeComponents, filters }: PageProps) {
                 />
 
                 {gradeComponents.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No grade components match “${filters.search}”.`
                             : 'No grade components yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Code
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Name
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Scheme
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Sequence
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Code</th>
+                                        <th>Name</th>
+                                        <th>Scheme</th>
+                                        <th>Sequence</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -67,23 +59,12 @@ export default function Index({ gradeComponents, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {gradeComponents.data.map((component) => (
-                                        <tr
-                                            key={component.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {component.code}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {component.name}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {component.scheme_name}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {component.sequence}
-                                            </td>
-                                            <td className="px-4 py-2 text-right">
+                                        <tr key={component.id}>
+                                            <td>{component.code}</td>
+                                            <td>{component.name}</td>
+                                            <td>{component.scheme_name}</td>
+                                            <td>{component.sequence}</td>
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

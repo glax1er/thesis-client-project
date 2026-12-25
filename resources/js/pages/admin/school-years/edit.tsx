@@ -19,7 +19,7 @@ export default function Edit({
         <>
             <Head title={`Edit ${schoolYear.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading title={schoolYear.name} />
                     {schoolYear.is_current && <Badge>Current</Badge>}
@@ -33,7 +33,7 @@ export default function Edit({
                     />
                     <Form
                         {...SchoolYearController.update.form(schoolYear)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

@@ -13,8 +13,7 @@ import type {
     WeightProfileForm,
 } from '@/types/grading';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type EditProps = {
     weightProfile: WeightProfileForm;
@@ -63,7 +62,7 @@ export default function Edit({
         <>
             <Head title={`Edit ${weightProfile.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <Heading title={weightProfile.name} />
 
                 {locked && (
@@ -102,7 +101,7 @@ export default function Edit({
                     <Heading variant="small" title="Profile details" />
                     <Form
                         {...WeightProfileController.update.form(weightProfile)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -151,7 +150,7 @@ export default function Edit({
                                 </div>
 
                                 {visibleComponents.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
+                                    <p className="empty-state">
                                         This scheme has no grade components yet.
                                         Add some under Grade Components first.
                                     </p>

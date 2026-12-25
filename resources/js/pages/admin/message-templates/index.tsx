@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 
 type TemplateRow = {
@@ -16,20 +17,20 @@ export default function Index({ templates }: { templates: TemplateRow[] }) {
         <>
             <Head title="Message templates" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="Message templates"
                     description="Wording of in-app and SMS notifications."
                 />
 
                 {templates.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         No templates yet. Run the notification template seeder.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto rounded-lg border">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-muted/50">
+                    <div className="table-wrap">
+                        <table className="data-table">
+                            <thead>
                                 <tr>
                                     {[
                                         'Event',
@@ -37,36 +38,25 @@ export default function Index({ templates }: { templates: TemplateRow[] }) {
                                         'Title',
                                         'Status',
                                     ].map((heading) => (
-                                        <th
-                                            key={heading}
-                                            className="px-4 py-2 font-medium"
-                                        >
-                                            {heading}
-                                        </th>
+                                        <th key={heading}>{heading}</th>
                                     ))}
-                                    <th className="px-4 py-2">
+                                    <th>
                                         <span className="sr-only">Actions</span>
                                     </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {templates.map((template) => (
-                                    <tr key={template.id} className="border-t">
-                                        <td className="px-4 py-2">
-                                            {template.event}
+                                    <tr key={template.id}>
+                                        <td>{template.event}</td>
+                                        <td>{template.channel}</td>
+                                        <td>{template.title ?? '—'}</td>
+                                        <td>
+                                            <StatusBadge
+                                                active={template.is_active}
+                                            />
                                         </td>
-                                        <td className="px-4 py-2">
-                                            {template.channel}
-                                        </td>
-                                        <td className="px-4 py-2">
-                                            {template.title ?? '—'}
-                                        </td>
-                                        <td className="px-4 py-2">
-                                            {template.is_active
-                                                ? 'Active'
-                                                : 'Inactive'}
-                                        </td>
-                                        <td className="px-4 py-2 text-right">
+                                        <td className="text-right">
                                             <Button
                                                 variant="outline"
                                                 size="sm"

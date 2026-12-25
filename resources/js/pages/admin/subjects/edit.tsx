@@ -2,7 +2,7 @@ import { Form, Head } from '@inertiajs/react';
 import SubjectController from '@/actions/App/Http/Controllers/Admin/SubjectController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -19,8 +19,7 @@ import { index } from '@/routes/admin/subjects';
 import type { WeightProfileOption } from '@/types/grading';
 import type { SubjectSummary } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type EditProps = {
     subject: SubjectSummary;
@@ -32,24 +31,20 @@ export default function Edit({ subject, weightProfiles }: EditProps) {
         <>
             <Head title={`Edit ${subject.title}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={subject.title}
                         description={`Code: ${subject.code}`}
                     />
-                    <Badge
-                        variant={subject.is_active ? 'default' : 'secondary'}
-                    >
-                        {subject.is_active ? 'Active' : 'Inactive'}
-                    </Badge>
+                    <StatusBadge active={subject.is_active} />
                 </div>
 
                 <section className="space-y-6">
                     <Heading variant="small" title="Subject details" />
                     <Form
                         {...SubjectController.update.form(subject)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

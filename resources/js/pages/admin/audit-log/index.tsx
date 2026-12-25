@@ -37,7 +37,7 @@ export default function Index({ logs, filters, types, indexUrl }: PageProps) {
         <>
             <Head title="Audit log" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="Audit log"
                     description="Who changed what, and when. Entries cannot be edited."
@@ -60,7 +60,7 @@ export default function Index({ logs, filters, types, indexUrl }: PageProps) {
                                 onChange={(event) =>
                                     filter(name, event.target.value)
                                 }
-                                className="h-9 rounded-md border border-input bg-background px-3"
+                                className="form-select"
                             >
                                 <option value="">All</option>
                                 {options.map((option) => (
@@ -74,14 +74,12 @@ export default function Index({ logs, filters, types, indexUrl }: PageProps) {
                 </div>
 
                 {logs.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No entries to show.
-                    </p>
+                    <p className="empty-state">No entries to show.</p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
                                         {[
                                             'When',
@@ -90,38 +88,24 @@ export default function Index({ logs, filters, types, indexUrl }: PageProps) {
                                             'Record',
                                             'Changes',
                                         ].map((heading) => (
-                                            <th
-                                                key={heading}
-                                                className="px-4 py-2 font-medium"
-                                            >
-                                                {heading}
-                                            </th>
+                                            <th key={heading}>{heading}</th>
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {logs.data.map((log) => (
-                                        <tr
-                                            key={log.id}
-                                            className="border-t align-top"
-                                        >
-                                            <td className="px-4 py-2 whitespace-nowrap">
+                                        <tr key={log.id} className="align-top">
+                                            <td className="whitespace-nowrap">
                                                 {log.at
                                                     ? new Date(
                                                           log.at,
                                                       ).toLocaleString()
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {log.user}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {log.event}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {log.record}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                            <td>{log.user}</td>
+                                            <td>{log.event}</td>
+                                            <td>{log.record}</td>
+                                            <td>
                                                 <ul>
                                                     {log.changes.map(
                                                         (change) => (

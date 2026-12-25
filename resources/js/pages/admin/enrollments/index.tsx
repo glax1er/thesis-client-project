@@ -17,7 +17,7 @@ export default function Index({ enrollments, filters }: PageProps) {
         <>
             <Head title="Enrollments" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Enrollments"
@@ -35,33 +35,23 @@ export default function Index({ enrollments, filters }: PageProps) {
                 />
 
                 {enrollments.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No enrollments match “${filters.search}”.`
                             : 'No enrollments yet. Enroll the first student to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Student no.
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Student
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Section
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Semester
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Status
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Student no.</th>
+                                        <th>Student</th>
+                                        <th>Section</th>
+                                        <th>Semester</th>
+                                        <th>Status</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -70,21 +60,16 @@ export default function Index({ enrollments, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {enrollments.data.map((enrollment) => (
-                                        <tr
-                                            key={enrollment.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
+                                        <tr key={enrollment.id}>
+                                            <td>
                                                 {enrollment.student.student_no}
                                             </td>
-                                            <td className="px-4 py-2">
+                                            <td>
                                                 {enrollment.student.first_name}{' '}
                                                 {enrollment.student.last_name}
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {enrollment.section.code}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                            <td>{enrollment.section.code}</td>
+                                            <td>
                                                 {enrollment.semester.name} (
                                                 {
                                                     enrollment.semester
@@ -92,10 +77,10 @@ export default function Index({ enrollments, filters }: PageProps) {
                                                 }
                                                 )
                                             </td>
-                                            <td className="px-4 py-2 capitalize">
+                                            <td className="capitalize">
                                                 {enrollment.status}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

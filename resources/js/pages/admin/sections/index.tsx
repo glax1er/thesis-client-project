@@ -17,7 +17,7 @@ export default function Index({ sections, filters }: PageProps) {
         <>
             <Head title="Sections" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Sections"
@@ -35,30 +35,22 @@ export default function Index({ sections, filters }: PageProps) {
                 />
 
                 {sections.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No sections match “${filters.search}”.`
                             : 'No sections yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Code
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Year level
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Strand
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Adviser
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Code</th>
+                                        <th>Year level</th>
+                                        <th>Strand</th>
+                                        <th>Adviser</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -67,24 +59,15 @@ export default function Index({ sections, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {sections.data.map((section) => (
-                                        <tr
-                                            key={section.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {section.code}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {section.year_level ?? '—'}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {section.strand ?? '—'}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                        <tr key={section.id}>
+                                            <td>{section.code}</td>
+                                            <td>{section.year_level ?? '—'}</td>
+                                            <td>{section.strand ?? '—'}</td>
+                                            <td>
                                                 {section.adviser?.full_name ??
                                                     '—'}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

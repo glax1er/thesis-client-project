@@ -14,8 +14,7 @@ import type {
     TeacherOption,
 } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 type CreateProps = {
     semesters: SemesterOption[];
@@ -38,7 +37,7 @@ export default function Create({
         <>
             <Head title="New class offering" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New class offering"
                     description="Assigns a subject to a section for one semester. The teacher and room can be filled in later."
@@ -46,7 +45,7 @@ export default function Create({
 
                 <Form
                     {...ClassOfferingController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

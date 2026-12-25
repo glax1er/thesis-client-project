@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import ListSearch from '@/components/list-search';
 import PaginationLinks from '@/components/pagination-links';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { create, edit, index } from '@/routes/admin/subjects';
 import type { SubjectSummary } from '@/types/master-data';
@@ -17,7 +18,7 @@ export default function Index({ subjects, filters }: PageProps) {
         <>
             <Head title="Subjects" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Subjects"
@@ -35,27 +36,21 @@ export default function Index({ subjects, filters }: PageProps) {
                 />
 
                 {subjects.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No subjects match “${filters.search}”.`
                             : 'No subjects yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Code
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Title
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Status
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Code</th>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -64,22 +59,15 @@ export default function Index({ subjects, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {subjects.data.map((subject) => (
-                                        <tr
-                                            key={subject.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {subject.code}
+                                        <tr key={subject.id}>
+                                            <td>{subject.code}</td>
+                                            <td>{subject.title}</td>
+                                            <td>
+                                                <StatusBadge
+                                                    active={subject.is_active}
+                                                />
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {subject.title}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {subject.is_active
-                                                    ? 'Active'
-                                                    : 'Inactive'}
-                                            </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

@@ -3,7 +3,7 @@ import GuardianController from '@/actions/App/Http/Controllers/Admin/GuardianCon
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -46,31 +46,20 @@ export default function Edit({
         <>
             <Head title={`Edit ${guardian.full_name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={guardian.full_name}
                         description={`Username: ${guardian.user.username}`}
                     />
-                    <div className="flex gap-2">
-                        <Badge
-                            variant={
-                                guardian.is_active ? 'default' : 'secondary'
-                            }
-                        >
-                            Profile:{' '}
-                            {guardian.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
-                        <Badge
-                            variant={
-                                guardian.user.is_active
-                                    ? 'default'
-                                    : 'secondary'
-                            }
-                        >
-                            Login:{' '}
-                            {guardian.user.is_active ? 'Active' : 'Inactive'}
-                        </Badge>
+                    <div className="flex flex-wrap gap-4">
+                        <span className="flex items-center gap-2 text-sm">
+                            Profile <StatusBadge active={guardian.is_active} />
+                        </span>
+                        <span className="flex items-center gap-2 text-sm">
+                            Login{' '}
+                            <StatusBadge active={guardian.user.is_active} />
+                        </span>
                     </div>
                 </div>
 
@@ -82,7 +71,7 @@ export default function Edit({
                     />
                     <Form
                         {...GuardianController.update.form(guardian)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>
@@ -142,24 +131,16 @@ export default function Edit({
                     />
 
                     {linked_students.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            No students linked yet.
-                        </p>
+                        <p className="empty-state">No students linked yet.</p>
                     ) : (
-                        <div className="max-w-xl overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap max-w-2xl">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Student no.
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Name
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Relationship
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Student no.</th>
+                                        <th>Name</th>
+                                        <th>Relationship</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -168,21 +149,16 @@ export default function Edit({
                                 </thead>
                                 <tbody>
                                     {linked_students.map((student) => (
-                                        <tr
-                                            key={student.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {student.student_no}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                        <tr key={student.id}>
+                                            <td>{student.student_no}</td>
+                                            <td>
                                                 {student.first_name}{' '}
                                                 {student.last_name}
                                             </td>
-                                            <td className="px-4 py-2">
+                                            <td>
                                                 {student.relationship ?? '—'}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Dialog>
                                                     <DialogTrigger asChild>
                                                         <Button
@@ -251,13 +227,13 @@ export default function Edit({
                     )}
 
                     {available_students.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="empty-state">
                             Every student is already linked to this guardian.
                         </p>
                     ) : (
                         <Form
                             {...GuardianController.linkStudent.form(guardian)}
-                            className="max-w-xl space-y-4"
+                            className="panel space-y-4"
                             resetOnSuccess
                         >
                             {({ processing, errors }) => (
@@ -272,7 +248,7 @@ export default function Edit({
                                                 name="student_id"
                                                 required
                                                 defaultValue=""
-                                                className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                                className="form-select"
                                             >
                                                 <option value="" disabled>
                                                     Select a student…
@@ -334,7 +310,7 @@ export default function Edit({
                     />
                     <Form
                         {...GuardianController.resetPassword.form(guardian)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                         resetOnSuccess
                     >
                         {({ processing, errors }) => (

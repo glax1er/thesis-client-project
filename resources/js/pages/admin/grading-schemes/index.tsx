@@ -18,7 +18,7 @@ export default function Index({ gradingSchemes, filters }: PageProps) {
         <>
             <Head title="Grading Schemes" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Grading Schemes"
@@ -36,30 +36,22 @@ export default function Index({ gradingSchemes, filters }: PageProps) {
                 />
 
                 {gradingSchemes.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No grading schemes match “${filters.search}”.`
                             : 'No grading schemes yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Name
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Passing grade
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Decimal places
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Default
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Name</th>
+                                        <th>Passing grade</th>
+                                        <th>Decimal places</th>
+                                        <th>Default</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -68,20 +60,11 @@ export default function Index({ gradingSchemes, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {gradingSchemes.data.map((scheme) => (
-                                        <tr
-                                            key={scheme.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {scheme.name}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {scheme.passing_grade}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {scheme.decimal_places}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                        <tr key={scheme.id}>
+                                            <td>{scheme.name}</td>
+                                            <td>{scheme.passing_grade}</td>
+                                            <td>{scheme.decimal_places}</td>
+                                            <td>
                                                 {scheme.is_default ? (
                                                     <Badge>Default</Badge>
                                                 ) : (
@@ -90,7 +73,7 @@ export default function Index({ gradingSchemes, filters }: PageProps) {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

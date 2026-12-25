@@ -1,26 +1,62 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ChevronRight } from 'lucide-react';
+import Heading from '@/components/heading';
+import { adminNavGroups } from '@/lib/admin-navigation';
 import { dashboard } from '@/routes';
+import type { Auth } from '@/types';
+
+const groupHelp: Record<string, string> = {
+    People: 'Students, teachers and guardians, and their accounts.',
+    'School Setup': 'School years, semesters, sections and subjects.',
+    Classes: 'Class offerings, enrollments and term approvals.',
+    'Grading Rules': 'Schemes, weights, grade scale and interventions.',
+    Notifications: 'Message wording and the delivery log.',
+    'Audit Log': 'Who changed what, and when.',
+};
 
 export default function Dashboard() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const isAdmin = auth.user.role === 'admin';
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+
+            <div className="page">
+                <Heading
+                    title={`Welcome, ${auth.user.name}`}
+                    description={
+                        isAdmin
+                            ? 'Choose what you want to manage.'
+                            : 'Use the menu to get started.'
+                    }
+                />
+
+                {isAdmin && (
+                    <ul className="max-w-3xl divide-y overflow-hidden rounded-xl border bg-card">
+                        {adminNavGroups.map((group) => (
+                            <li key={group.title}>
+                                <Link
+                                    href={group.href}
+                                    className="flex items-center justify-between gap-4 px-5 py-4 transition-colors outline-none hover:bg-accent focus-visible:bg-accent"
+                                >
+                                    <span>
+                                        <span className="block font-medium">
+                                            {group.title}
+                                        </span>
+                                        <span className="block text-sm text-muted-foreground">
+                                            {groupHelp[group.title]}
+                                        </span>
+                                    </span>
+                                    <ChevronRight
+                                        aria-hidden="true"
+                                        className="size-4 shrink-0 text-muted-foreground"
+                                    />
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
         </>
     );

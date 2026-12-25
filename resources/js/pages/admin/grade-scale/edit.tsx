@@ -35,7 +35,7 @@ export default function Edit({
         <>
             <Head title={`Grade scale — ${scheme.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading title={scheme.name} description="Grade scale" />
                     {scheme.is_default && <Badge>Default</Badge>}

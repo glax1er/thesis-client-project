@@ -8,8 +8,7 @@ import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/sections';
 import type { SectionSummary, TeacherOption } from '@/types/master-data';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
+const selectClassName = 'form-select';
 
 // Mirrors the server-side YearLevel enum (the single source of truth).
 // Sections written before the SHS constraint (decision 11) may carry a
@@ -32,7 +31,7 @@ export default function Edit({ section, teachers }: EditProps) {
         <>
             <Head title={`Edit ${section.code}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <Heading
                     title={section.code}
                     description={
@@ -46,7 +45,7 @@ export default function Edit({ section, teachers }: EditProps) {
                     <Heading variant="small" title="Section details" />
                     <Form
                         {...SectionController.update.form(section)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

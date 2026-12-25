@@ -17,7 +17,7 @@ export default function Index({ gradingPeriods, filters }: PageProps) {
         <>
             <Head title="Grading Periods" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Grading Periods"
@@ -35,33 +35,23 @@ export default function Index({ gradingPeriods, filters }: PageProps) {
                 />
 
                 {gradingPeriods.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         {filters.search
                             ? `No grading periods match “${filters.search}”.`
                             : 'No grading periods yet. Create the first one to get started.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-2 font-medium">
-                                            Period
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Scheme
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Parent
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Sequence
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
-                                            Final weight
-                                        </th>
-                                        <th className="px-4 py-2 font-medium">
+                                        <th>Period</th>
+                                        <th>Scheme</th>
+                                        <th>Parent</th>
+                                        <th>Sequence</th>
+                                        <th>Final weight</th>
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -70,12 +60,8 @@ export default function Index({ gradingPeriods, filters }: PageProps) {
                                 </thead>
                                 <tbody>
                                     {gradingPeriods.data.map((period) => (
-                                        <tr
-                                            key={period.id}
-                                            className="border-t"
-                                        >
+                                        <tr key={period.id}>
                                             <td
-                                                className="px-4 py-2"
                                                 style={{
                                                     paddingLeft: `${1 + period.depth * 1.5}rem`,
                                                 }}
@@ -83,27 +69,23 @@ export default function Index({ gradingPeriods, filters }: PageProps) {
                                                 {period.depth > 0 ? '↳ ' : ''}
                                                 {period.name}
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {period.scheme_name}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                            <td>{period.scheme_name}</td>
+                                            <td>
                                                 {period.parent_name ?? (
                                                     <span className="text-muted-foreground">
                                                         —
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-2">
-                                                {period.sequence}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                            <td>{period.sequence}</td>
+                                            <td>
                                                 {period.final_weight ?? (
                                                     <span className="text-muted-foreground">
                                                         —
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 <Button
                                                     variant="outline"
                                                     size="sm"

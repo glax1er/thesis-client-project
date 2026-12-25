@@ -13,7 +13,7 @@ export default function Create() {
         <>
             <Head title="New school year" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="New school year"
                     description="Marking a year as current clears the current flag from every other year."
@@ -21,7 +21,7 @@ export default function Create() {
 
                 <Form
                     {...SchoolYearController.store.form()}
-                    className="max-w-xl space-y-6"
+                    className="panel space-y-5"
                 >
                     {({ processing, errors }) => (
                         <>

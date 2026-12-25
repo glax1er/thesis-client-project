@@ -58,7 +58,7 @@ export default function Edit({
         <>
             <Head title="Edit template" />
 
-            <div className="max-w-2xl space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="Edit template"
                     description={`${template.event} · ${template.channel}`}
@@ -133,7 +133,7 @@ export default function Edit({
                     </div>
                 </form>
 
-                <section className="space-y-2 rounded-lg border p-4">
+                <section className="space-y-2 rounded-xl border bg-card p-4">
                     <h2 className="font-medium">Preview with sample data</h2>
                     {!isSms && <p className="font-medium">{preview.title}</p>}
                     <p className="text-sm">{preview.body}</p>

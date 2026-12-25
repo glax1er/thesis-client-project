@@ -27,7 +27,7 @@ export default function Edit({ scheme, statusRules, schemes }: EditProps) {
         <>
             <Head title={`Status colors — ${scheme.name}`} />
 
-            <div className="space-y-10 p-4">
+            <div className="page page-sections">
                 <div className="space-y-3">
                     <Heading
                         title={scheme.name}
@@ -52,7 +52,7 @@ export default function Edit({ scheme, statusRules, schemes }: EditProps) {
                     />
                     <Form
                         {...StatusRuleController.update.form(scheme)}
-                        className="max-w-xl space-y-6"
+                        className="panel space-y-5"
                     >
                         {({ processing, errors }) => (
                             <>

@@ -58,7 +58,7 @@ export default function Index({
         <>
             <Head title="Delivery log" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="Delivery log"
                     description="Every in-app and SMS delivery. Only failed SMS can be retried."
@@ -81,7 +81,7 @@ export default function Index({
                                 onChange={(event) =>
                                     filter(name, event.target.value)
                                 }
-                                className="h-9 rounded-md border border-input bg-background px-3"
+                                className="form-select"
                             >
                                 <option value="">All</option>
                                 {options.map((option) => (
@@ -101,24 +101,17 @@ export default function Index({
                 )}
 
                 {deliveries.total === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No deliveries to show.
-                    </p>
+                    <p className="empty-state">No deliveries to show.</p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-lg border">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                        <div className="table-wrap">
+                            <table className="data-table">
+                                <thead>
                                     <tr>
                                         {headings.map((heading) => (
-                                            <th
-                                                key={heading}
-                                                className="px-4 py-2 font-medium"
-                                            >
-                                                {heading}
-                                            </th>
+                                            <th key={heading}>{heading}</th>
                                         ))}
-                                        <th className="px-4 py-2">
+                                        <th>
                                             <span className="sr-only">
                                                 Actions
                                             </span>
@@ -127,36 +120,25 @@ export default function Index({
                                 </thead>
                                 <tbody>
                                     {deliveries.data.map((delivery) => (
-                                        <tr
-                                            key={delivery.id}
-                                            className="border-t"
-                                        >
-                                            <td className="px-4 py-2">
-                                                {delivery.recipient}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {delivery.channel}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {delivery.status}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                                {delivery.attempts}
-                                            </td>
-                                            <td className="px-4 py-2">
+                                        <tr key={delivery.id}>
+                                            <td>{delivery.recipient}</td>
+                                            <td>{delivery.channel}</td>
+                                            <td>{delivery.status}</td>
+                                            <td>{delivery.attempts}</td>
+                                            <td>
                                                 {delivery.destination ?? '—'}
                                             </td>
-                                            <td className="px-4 py-2">
+                                            <td>
                                                 {delivery.last_error ?? '—'}
                                             </td>
-                                            <td className="px-4 py-2">
+                                            <td>
                                                 {delivery.sent_at
                                                     ? new Date(
                                                           delivery.sent_at,
                                                       ).toLocaleString()
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="text-right">
                                                 {delivery.retry_url && (
                                                     <Button
                                                         variant="outline"
