@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { ChevronRight } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,9 +11,6 @@ import type {
     TermStatus,
 } from '@/types/subject-load';
 
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]';
-
 const statusLabels: Record<TermStatus, string> = {
     not_started: 'Not started',
     draft: 'Draft',
@@ -20,14 +18,12 @@ const statusLabels: Record<TermStatus, string> = {
     approved: 'Approved',
 };
 
-const statusVariants: Record<
-    TermStatus,
-    'outline' | 'secondary' | 'default'
-> = {
-    not_started: 'outline',
-    draft: 'secondary',
-    submitted: 'default',
-    approved: 'default',
+// Waiting terms are outlined, finished ones are filled. The label carries the meaning.
+const statusClasses: Record<TermStatus, string> = {
+    not_started: 'border-dashed text-muted-foreground',
+    draft: '',
+    submitted: 'border-primary/40 text-foreground',
+    approved: 'border-transparent bg-accent text-accent-foreground',
 };
 
 type PageProps = {
@@ -47,19 +43,19 @@ export default function SubjectLoad({
         <>
             <Head title="Subject load" />
 
-            <div className="space-y-6 p-4">
+            <div className="page">
                 <Heading
                     title="Subject load"
                     description="Your classes for the semester. Open a term to enter scores."
                 />
 
                 {!hasProfile ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         Your login has no teacher profile yet. Ask the admin to
                         set it up.
                     </p>
                 ) : semesters.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="empty-state">
                         You have no classes assigned yet.
                     </p>
                 ) : (
@@ -76,7 +72,7 @@ export default function SubjectLoad({
                                         { preserveScroll: true },
                                     )
                                 }
-                                className={selectClassName}
+                                className="form-select"
                             >
                                 {semesters.map((semester) => (
                                     <option
@@ -92,96 +88,79 @@ export default function SubjectLoad({
                             </select>
                         </div>
 
-                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                        <div className="grid items-start gap-4 lg:grid-cols-2">
                             {classes.map((item) => (
-                                <div
+                                <section
                                     key={item.id}
-                                    className="space-y-4 rounded-lg border p-4"
+                                    className="space-y-4 rounded-xl border bg-card p-5"
                                 >
                                     <div>
-                                        <p className="font-medium">
-                                            {item.subject_code}
-                                        </p>
-                                        <p className="text-sm text-muted-foreground">
+                                        <h2 className="text-base font-semibold">
                                             {item.subject_title}
+                                        </h2>
+                                        <p className="text-sm text-muted-foreground">
+                                            {item.subject_code} · Section{' '}
+                                            {item.section} · Room{' '}
+                                            {item.room ?? 'N/A'} ·{' '}
+                                            {item.student_count} students
                                         </p>
                                     </div>
 
-                                    <dl className="grid grid-cols-3 gap-2 rounded-md bg-muted/50 p-3 text-sm">
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                Section
-                                            </dt>
-                                            <dd className="font-medium">
-                                                {item.section}
-                                            </dd>
-                                        </div>
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                Room
-                                            </dt>
-                                            <dd className="font-medium">
-                                                {item.room ?? 'N/A'}
-                                            </dd>
-                                        </div>
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                Students
-                                            </dt>
-                                            <dd className="font-medium">
-                                                {item.student_count}
-                                            </dd>
-                                        </div>
-                                    </dl>
-
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={item.summary_url}>Final grade summary</Link>
-                                    </Button>
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={item.attendance_url}>Attendance</Link>
-                                    </Button>
-
                                     {item.terms.length === 0 ? (
                                         <p className="text-sm text-muted-foreground">
-                                            No grading terms are set up for
-                                            this class yet. Ask the admin.
+                                            No grading terms are set up for this
+                                            class yet. Ask the admin.
                                         </p>
                                     ) : (
-                                        <ul className="space-y-2">
+                                        <ul className="divide-y rounded-lg border">
                                             {item.terms.map((term) => (
-                                                <li
-                                                    key={term.id}
-                                                    className="flex items-center justify-between gap-2"
-                                                >
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        asChild
+                                                <li key={term.id}>
+                                                    <Link
+                                                        href={`/teacher/classes/${item.id}/terms/${term.id}`}
+                                                        className="flex items-center gap-3 px-4 py-3 text-sm font-medium outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/40"
                                                     >
-                                                        <Link
-                                                            href={`/teacher/classes/${item.id}/terms/${term.id}`}
+                                                        {term.name}
+                                                        <Badge
+                                                            variant="outline"
+                                                            className={`ml-auto ${statusClasses[term.status]}`}
                                                         >
-                                                            {term.name}
-                                                        </Link>
-                                                    </Button>
-                                                    <Badge
-                                                        variant={
-                                                            statusVariants[
-                                                                term.status
-                                                            ]
-                                                        }
-                                                    >
-                                                        {
-                                                            statusLabels[
-                                                                term.status
-                                                            ]
-                                                        }
-                                                    </Badge>
+                                                            {
+                                                                statusLabels[
+                                                                    term.status
+                                                                ]
+                                                            }
+                                                        </Badge>
+                                                        <ChevronRight
+                                                            aria-hidden
+                                                            className="size-4 text-muted-foreground"
+                                                        />
+                                                    </Link>
                                                 </li>
                                             ))}
                                         </ul>
                                     )}
-                                </div>
+
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
+                                        >
+                                            <Link href={item.attendance_url}>
+                                                Attendance
+                                            </Link>
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
+                                        >
+                                            <Link href={item.summary_url}>
+                                                Final grade summary
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </section>
                             ))}
                         </div>
                     </>

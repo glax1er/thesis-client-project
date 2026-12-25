@@ -171,6 +171,10 @@
             @apply border-t transition-colors first:border-t-0 hover:bg-muted/40;
         }
 
+        tbody th {
+            @apply px-4 py-3 text-left font-medium;
+        }
+
         td {
             @apply px-4 py-3 align-middle;
         }
